@@ -1,111 +1,107 @@
-# 05 — Automatic Request Classification
+# Automatic request classification
 
-Flit's classification engine determines the optimal model tier for prompts sent to the `auto` (Automatic) route. It optimizes inference costs while maintaining high response quality.
+Requests sent with `"model": "auto"` are assigned to the Low, Medium, or High
+tier by the one active classifier method. Classification selects a tier; normal
+model routing then selects an active deployment in that tier.
 
----
+Configure classifiers under **Routing → Classifiers**. Saving a component does
+not activate it for a new installation: select an **Active method** and save the
+selection explicitly.
 
-## The Three Classification Modes
+## Prerequisites
 
-Administrators can configure the gateway in one of three active modes:
+- Regex requires at least one enabled rule.
+- Classifier LLM requires at least one selected active classifier deployment.
+- Classifier LLM, Hybrid, and Knowledge + LLM require at least one active public
+  text model in each of the Low, Medium, and High tiers.
+- Hybrid additionally requires at least one enabled Regex rule.
 
-```
-                            Incoming Request (model = "auto")
-                                           |
-                                           v
-                             +---------------------------+
-                             |   Active Mode Selected?   |
-                             +-------------+-------------+
-                                           |
-                +--------------------------+--------------------------+
-                |                          |                          |
-                v                          v                          v
-       +-----------------+        +------------------+       +------------------+
-       |   REGEX MODE    |        |   HYBRID MODE    |       |  CLASSIFIER LLM  |
-       +--------+--------+        |  (Recommended)   |       +--------+---------+
-                |                 +--------+---------+                |
-                v                          |                          v
-         Evaluate Rules                    v                   Structured LLM
-        (Microsecond I/O)           Evaluate Regex               Evaluation
-                |                          |                          |
-     +----------+----------+        Match? | No Match                 v
-     |                     |         +-----+-----+             Assigned Tier:
-     v                     v         |           v            LOW / MED / HIGH
-  Matched?             No Match      v       Fallback to
-LOW/MED/HIGH          Default Tier  Assigned Classifier LLM
-                                    Tier         |
-                                                 v
-                                           Assigned Tier
-```
+Flit displays missing prerequisites and rejects an invalid activation without
+changing the current method.
 
-### 1. Regex Mode (Zero-IO, Microsecond Latency)
-- **Mechanism**: Evaluates the user prompt against compiled regular expression patterns.
-- **Performance**: Executes completely in-process within the gateway proxy worker in under 0.1ms with zero external API calls or network latency.
-- **Evaluation Order**: Rules are evaluated strictly by priority order. The first rule that matches assigns the target tier (`LOW`, `MEDIUM`, or `HIGH`). If no rules match, the gateway applies the fallback tier default.
+## Regex
 
-### 2. Classifier LLM Mode
-- **Mechanism**: Passes the prompt to an internal, lightweight language model (e.g., `gpt-4o-mini` or `claude-3-5-haiku`).
-- **Isolation**: A dedicated internal credential isolates the classifier LLM to prevent recursive loops, external billing attribution, or prompt tampering.
-- **Accuracy**: Delivers high semantic understanding for ambiguous prompts, complex instructions, or nuanced enterprise intent.
+Regex evaluates ordered RE2 expressions in the Gateway process without a model
+call. The first enabled matching rule returns its configured tier.
 
-### 3. Hybrid Mode (Recommended)
-- **Mechanism**: Two-phase evaluation pipeline combining microsecond Regex efficiency with LLM intelligence.
-- **Phase 1**: The prompt is checked against configured Regex patterns. If a pattern matches, the tier is immediately returned.
-- **Phase 2**: If no rule matches (`NO_REGEX_RULE_MATCH`), the prompt falls back to the Classifier LLM.
-- **Cost Savings**: Handles 60–80% of routine corporate volume in-process at zero inference cost, reserving LLM evaluations only for novel prompts.
+Each rule has:
 
----
+- a name;
+- an RE2 expression;
+- an input scope: current request, or current request plus recent context;
+- a Low, Medium, or High result; and
+- an enabled state.
 
-## Production Regex Rule Patterns
+RE2 does not support look-around or backreferences. In Regex-only mode, the
+no-match behavior can select an available tier or return an error. Saving
+validates and compiles the complete candidate before replacing the current
+configuration.
 
-Below are production-ready regular expression rules implemented in Flit:
+Use Regex when a small number of deterministic patterns represents the routing
+policy and no additional classifier-model latency is desired.
 
-### 1. Routine Greetings & Pleasantries (`LOW` Tier)
-Redirects casual conversational pleasantries to the lowest-cost model pool:
-```regex
-(?i)^\s*(hi|hello|hey|good\s+(morning|afternoon|evening)|howdy|thanks|thank\s+you|bye|goodbye)\b.*$
-```
+## Classifier LLM
 
-### 2. Entity Extraction & Data Transformation (`LOW` Tier)
-Assigns deterministic extraction or parsing tasks to high-throughput models:
-```regex
-(?i)\b(extract\s+(the\s+)?(names?|dates?|numbers?|email|entities)|convert\s+to\s+json|format\s+as\s+csv|output\s+only\s+json)\b
-```
+Classifier LLM sends each Automatic request to one of the administrator-selected
+classifier deployments. It uses a server-owned classification prompt and
+accepts only a valid Low, Medium, or High response.
 
-### 3. Long-Form Document Summarization (`MEDIUM` Tier)
-Routes standard synthesis, outlining, and summary requests to balanced models:
-```regex
-(?i)^\s*(summarize|tl;?dr|give\s+me\s+the\s+key\s+takeaways|bullet\s+points\s+of|outline\s+the\s+following)\b
-```
+Selected public deployments are represented separately inside Flit's protected
+internal classifier group while reusing their stored provider credentials.
+Administrators do not enter the provider key twice. Classifier calls are
+accounted separately from the primary model inference.
 
-### 4. Code Synthesis, Refactoring & Debugging (`HIGH` Tier)
-Directs complex software engineering, architecture, and debugging to advanced models:
-```regex
-(?i)\b(refactor|optimize\s+this|write\s+a\s+(python|typescript|javascript|rust|go|c\+\+|sql|bash)\s+script|debug\s+this|fix\s+the\s+bug|algorithm|unit\s+test|dockerfile)\b
-```
+Use Classifier LLM for semantic classification and as the recommended teacher
+while preparing Knowledge + LLM.
 
-### 5. Mathematical Proofs & Formal Reasoning (`HIGH` Tier)
-Ensures analytical calculations, theorems, and multi-step math tasks use deep reasoning models:
-```regex
-(?i)\b(prove\s+that|mathematical\s+proof|derivative\s+of|integral\s+of|eigenvalue|differential\s+equation|linear\s+algebra|matrix\s+multiplication)\b
-```
+## Hybrid
 
----
+Hybrid applies the configured Regex rules first. A match returns immediately.
+Only a genuine `NO_REGEX_RULE_MATCH` calls the Classifier LLM. The Regex
+no-match tier is not used by Hybrid.
 
-## Configuring Classifier Rules in Admin Console
+Hybrid can reduce classifier calls for known patterns, but its Knowledge shadow
+sample contains only Regex misses that reach the Classifier LLM. For a new
+Knowledge + LLM evaluation, ordinary Classifier LLM gives a clearer and more
+representative teacher baseline.
 
-1. Navigate to **Routing > Classifiers** in the admin sidebar.
-2. Under **Regex classifier**, click **Add Rule**.
-3. Provide:
-   - **Rule Name & Description**: e.g., "Code Generation Filter".
-   - **Pattern**: Valid ECMAScript / Python regular expression.
-   - **Target Tier**: `low`, `medium`, or `high`.
-   - **Priority Order**: Lower numeric order values evaluate first.
-4. Use the **Test Pattern** interactive simulator to paste sample user prompts and verify match behavior.
-5. Select the **Active Mode** (Regex, Classifier LLM, or Hybrid) and click **Save & Publish**. Rules are compiled and activated with zero gateway downtime.
+## Knowledge + LLM
 
----
+Knowledge + LLM searches a worker-local immutable snapshot of reviewed and
+learned examples. A result is reusable only when its structured request
+features are compatible and its nearest semantic match clears the tier's
+similarity threshold. Every other request falls back safely to the captured
+Classifier LLM teacher.
 
-## Next Steps
+The recommended adoption sequence is:
 
-- Review [VIRTUAL_KEYS_USERS_AND_TEAMS.md](VIRTUAL_KEYS_USERS_AND_TEAMS.md) to manage access policies.
-- Explore [GUARDRAILS_AND_DATA_PROTECTION.md](GUARDRAILS_AND_DATA_PROTECTION.md) for DLP filters.
+> Build and evaluate Knowledge while Classifier LLM is active. Activate
+> Knowledge + LLM only after the evidence is satisfactory.
+
+Knowledge + LLM is disabled at installation by default and has a separate
+collection, snapshot, shadow-evaluation, and activation workflow. See
+[Knowledge + LLM](KNOWLEDGE_LLM.md).
+
+## Switching methods
+
+Only one classifier method controls `auto` at a time. Regex rules and Classifier
+LLM deployment selections are managed independently, so switching methods does
+not require recreating an unchanged component.
+
+Classifier configuration is loaded into each Gateway worker outside the
+request path. Workers poll for changes and may converge at slightly different
+times. A worker that has already loaded a valid configuration retains it during
+a temporary database or validation failure.
+
+## Validate the active method
+
+1. Create or use a virtual key allowed to call `auto`.
+2. Send several requests representing Low, Medium, and High work.
+3. Inspect the response routing metadata or Chat routing details.
+4. Review **Overview** and **Analytics** for classification outcomes and model
+   usage.
+5. Review Classifier LLM quota status when an LLM-backed method is active.
+
+Do not judge classifier quality from a handful of synthetic prompts. Use
+representative, approved traffic and review expensive or unsafe routing errors,
+especially decisions that select a cheaper tier than the expected one.

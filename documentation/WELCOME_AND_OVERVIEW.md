@@ -7,7 +7,7 @@
 ## Core Value Pillars
 
 1. **Token & Spend Visibility**: Direct, auditable insight into LLM consumption, token flow, and costs across teams and virtual keys.
-2. **Automatic Model Classification**: Dynamic routing between **Low**, **Medium**, and **High** capability tiers using fast in-process Regex and Classifier LLMs to minimize inference spend without sacrificing output quality.
+2. **Automatic Model Classification**: Dynamic routing between **Low**, **Medium**, and **High** capability tiers using Regex, Classifier LLM, Hybrid, or reviewed Knowledge + LLM classification.
 3. **Team Governance & Budgets**: Shared team limits, scoped virtual keys, and spend tracking with native LiteLLM accounting.
 4. **Data Protection & Guardrails**: Content redaction and PII protection powered by Microsoft Presidio before prompts ever reach external providers.
 5. **Unified Chat Experience**: Clean, modern web chat interface for end users with markdown formatting, file attachments, and model selection.
@@ -29,7 +29,7 @@
                       |  1. Virtual Key Auth & Rate Limiting  |
                       |  2. Presidio DLP & PII Redaction      |
                       |  3. Classification Engine             |
-                      |     (Regex -> Classifier LLM)         |
+                      | (Regex / LLM / Hybrid / Knowledge)    |
                       |  4. Dynamic Tier Routing              |
                       +-------------------+-------------------+
                                           |
@@ -65,6 +65,12 @@ Rather than exposing sprawling provider-specific identifiers to application deve
 - **Automatic Route (`auto`)**: Applications sending requests with `"model": "auto"` allow Flit's classification engine to evaluate the incoming prompt and dynamically route to `low`, `medium`, or `high`.
 - **Pinned Tiers**: Clients can explicitly pass `"model": "low"`, `"model": "medium"`, or `"model": "high"` to bypass classification when prompt requirements are already known.
 - **Direct Deployments**: Specific upstream deployments (e.g., `openai-gpt4o-prod`) can be targeted directly when explicit pinning is permitted by the caller's Virtual Key.
+
+Knowledge + LLM is an optional, default-off classifier mode. It reuses only a
+qualified compatible reviewed example and falls back to its captured Classifier
+LLM teacher for every other request. Build and evaluate Knowledge while
+Classifier LLM is active, then activate Knowledge routing only after reviewing
+representative shadow evidence.
 
 ---
 

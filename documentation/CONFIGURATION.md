@@ -96,6 +96,29 @@ connections increase with both `WEB_WORKERS` and
 Classification requests use worker memory rather than querying PostgreSQL in
 the request path. A temporary refresh failure retains the previous valid state.
 
+## Knowledge + LLM
+
+Knowledge + LLM is disabled by default. Configure Classifier LLM first, then
+enable Knowledge on both Web and Gateway through the shared deployment setting:
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `KNOWLEDGE_LLM_ENABLED` | `false` | Exposes Knowledge administration in Web and starts Knowledge workers in Gateway. It does not activate Knowledge routing. |
+| `FLIT_KNOWLEDGE_REFRESH_INTERVAL_SECONDS` | `10` | How often each Gateway worker checks for a new active immutable snapshot. Valid values are 1–300 seconds. |
+| `FLIT_KNOWLEDGE_PUBLISH_AFTER_ENTRIES` | `200` | Publish pending production-learned entries after this count. Valid values are 1–10,000. |
+| `FLIT_KNOWLEDGE_PUBLISH_MAX_AGE_SECONDS` | `300` | Publish when the oldest pending production entry reaches this age. Valid values are 1–86,400 seconds. |
+
+After changing `KNOWLEDGE_LLM_ENABLED`, recreate both services:
+
+```bash
+docker compose up -d --force-recreate --wait web gateway
+```
+
+Invalid refresh or publication values log a warning and use the defaults.
+Publication settings affect when learned entries enter a new snapshot; they do
+not activate Knowledge + LLM routing. See [Knowledge + LLM](KNOWLEDGE_LLM.md)
+for the complete adoption and operations workflow.
+
 ## Microsoft Entra sign-in and browser sessions
 
 Use `scripts/setup_runtime_secrets.py` to configure Entra sign-in. For the full

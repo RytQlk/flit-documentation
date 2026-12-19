@@ -18,6 +18,8 @@ every application and user.
 - Local administrator accounts and optional Microsoft Entra sign-in.
 - Virtual model tiers named `low`, `medium`, and `high`.
 - The `flit` automatic selector for policy-aware request classification.
+- Optional Knowledge + LLM classification with reviewed collections, shadow
+  evaluation, safe LLM fallback, and background learning.
 - Exact model deployment access when deliberate pinning is required.
 - Virtual keys, teams, access controls, and usage analytics.
 - LiteLLM-backed retry, failover, accounting, caching, and supported
@@ -30,13 +32,13 @@ deployment before inference requests can succeed.
 
 ## Current release
 
-The current tester release is [`0.1.0-beta.5`](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.5).
+The current tester release is [`0.1.0-beta.6`](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
 Its application images are published in the public Flit Azure Container
 Registry:
 
 ```text
-acrflitpublic.azurecr.io/flit/flit-gateway:0.1.0-beta.5
-acrflitpublic.azurecr.io/flit/flit-web:0.1.0-beta.5
+acrflitpublic.azurecr.io/flit/flit-gateway:0.1.0-beta.6
+acrflitpublic.azurecr.io/flit/flit-web:0.1.0-beta.6
 ```
 
 Installations use readable version-tagged, immutable digest references from the
@@ -44,15 +46,17 @@ release manifest rather than relying directly on mutable tags. Gateway and Web
 support both `linux/amd64` and `linux/arm64`. The images can be pulled
 anonymously; testers do not need an Azure account or registry credentials.
 
-Download the ZIP, manifest, and checksum file from the
-[`0.1.0-beta.5` GitHub prerelease](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.5).
+Download the installation ZIP from the
+[`0.1.0-beta.6` GitHub prerelease](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
+Optional manifest and checksum files are provided for operators who need
+artifact verification.
 
 ## Install Flit
 
 Start with the [installation guide](documentation/INSTALLATION.md). It covers:
 
 - macOS, Linux, and Windows prerequisites;
-- downloading and inspecting a release;
+- downloading and extracting a release;
 - generating local secrets;
 - pulling the public images;
 - applying migrations in the required order;
@@ -81,9 +85,9 @@ unreviewed internet-facing production deployment.
 | --- | --- | --- |
 | [Welcome & architecture](documentation/WELCOME_AND_OVERVIEW.md) | Available | Platform architecture, core pillars, and proxy request flow. |
 | [Installation](documentation/INSTALLATION.md) | Available | Install and validate a published Docker release. |
-| [Getting started](documentation/GETTING_STARTED.md) | WIP | First login, model setup, and first request. |
+| [Getting started](documentation/GETTING_STARTED.md) | Available | First login, model setup, Automatic routing, access, and a first request. |
 | [Configuration](documentation/CONFIGURATION.md) | Available | Public environment settings, safe reconfiguration, storage, identity, RAG, custom costs, runtime sizing, TLS, and secrets. |
-| [Troubleshooting](documentation/TROUBLESHOOTING.md) | WIP | Symptoms, diagnostics, and recovery procedures. |
+| [Troubleshooting](documentation/TROUBLESHOOTING.md) | Available | Safe diagnostics and recovery for common installation and runtime failures. |
 | [Releases](documentation/RELEASES.md) | WIP | Release channels, compatibility, upgrade, and rollback policy. |
 | [Security](SECURITY.md) | WIP | Private vulnerability reporting and safe diagnostics. |
 | [Support](SUPPORT.md) | WIP | Beta support scope and bug-report expectations. |
@@ -91,10 +95,12 @@ unreviewed internet-facing production deployment.
 | [Microsoft SSO login](documentation/MICROSOFT_SSO_SETUP.md) | Available | Configure Microsoft Entra sign-in for Flit. |
 | [Chat & document analysis](documentation/CHAT_AND_DOCUMENT_ATTACHMENTS.md) | Available | Web chat UI, model picker, file attachments, and thread management. |
 | [Model administration & tiers](documentation/MODEL_ADMINISTRATION_AND_TIERS.md) | Available | Register upstream deployments, credentials, capability tiers, and failover. |
-| [Automatic request classification](documentation/AUTOMATIC_REQUEST_CLASSIFICATION.md) | Available | Dynamic model tier routing using regex rules, classifier LLMs, or hybrid pipelines. |
+| [Vector stores and retrieval](documentation/VECTOR_STORES_AND_RETRIEVAL.md) | Available | Register existing stores, grant access, and retrieve context in Chat. |
+| [Automatic request classification](documentation/AUTOMATIC_REQUEST_CLASSIFICATION.md) | Available | Dynamic tier routing using Regex, Classifier LLM, Hybrid, or Knowledge + LLM. |
+| [Knowledge + LLM](documentation/KNOWLEDGE_LLM.md) | Available | Enable, curate, shadow-evaluate, activate, and operate Knowledge-assisted classification. |
 | [Virtual keys, users & teams](documentation/VIRTUAL_KEYS_USERS_AND_TEAMS.md) | Available | Multi-tenant governance, virtual keys, team budgets, and rate limits. |
-| [Guardrails & data protection](documentation/GUARDRAILS_AND_DATA_PROTECTION.md) | Available | Presidio PII detection, DLP redaction rules, and content safety filters. |
-| [Usage analytics & cost observability](documentation/USAGE_ANALYTICS_AND_COST_OBSERVABILITY.md) | Available | Token consumption, latency metrics, spend tracking, and audit exports. |
+| [Guardrails & data protection](documentation/GUARDRAILS_AND_DATA_PROTECTION.md) | Available | Managed Presidio policies, masking or blocking, validation, and native analytics. |
+| [Usage analytics & cost observability](documentation/USAGE_ANALYTICS_AND_COST_OBSERVABILITY.md) | Available | Recorded requests, tokens, spend, routing dimensions, and interpretation limits. |
 | [MCP tools & external agents](documentation/MCP_TOOLS_AND_EXTERNAL_AGENTS.md) | Available | Model Context Protocol (MCP) tool integration and agent-to-agent workflows. |
 | [Gateway API reference](documentation/GATEWAY_API_REFERENCE.md) | Available | OpenAI-compatible endpoints, authentication, model routing, and code examples. |
 

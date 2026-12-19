@@ -1,6 +1,8 @@
 # 08 — Usage Analytics & Spend Observability
 
-Flit provides real-time, auditable metrics on LLM consumption, token flow, latency percentiles, and calculated inference spend across your enterprise.
+Flit presents recorded gateway usage, token flow, routing dimensions, and
+calculated spend. Recent activity can take time to appear, and recorded spend
+is not a guarantee of complete provider billing.
 
 ---
 
@@ -22,10 +24,9 @@ Flit provides real-time, auditable metrics on LLM consumption, token flow, laten
 The analytics toolbar supports both rapid presets and custom date range filters:
 
 - **Quick Presets**:
-  - `Today`: Midnight UTC to the current timestamp.
-  - `Last 7 Days`: Rolling seven-day interval.
+  - `Last 7 Days`: Inclusive UTC reporting window.
   - `Last 30 Days`: Rolling thirty-day interval.
-  - `All Time`: Full historical retention.
+  - `Last 90 Days`: Inclusive UTC reporting window.
 - **Custom UTC Ranges**: Choose explicit start and end calendar days. Timezone handling is normalized to UTC to guarantee consistent reporting across distributed teams.
 
 ---
@@ -58,10 +59,16 @@ Administrators can drill down into usage across distinct organizational dimensio
 
 ---
 
-## Data Export & Integration
+## Interpretation limits
 
-- **CSV / JSON Export**: Export detailed usage summaries directly from the admin console.
-- **Prometheus & OpenTelemetry**: Flit can export metrics to standard Prometheus endpoints (`/metrics`) for ingestion into Grafana, Datadog, or enterprise APMs.
+- Some reports use native LiteLLM daily aggregates and do not scan retained
+  request logs.
+- Older untagged activity can be absent from Flit-specific totals.
+- Missing breakdown evidence is shown as unavailable or unreported rather than
+  inferred.
+- Estimated savings compares current recorded traffic with current High-tier
+  prices. It is not a reconstruction of historical provider billing.
+- Classifier overhead is reported separately from primary Flit inference.
 
 ---
 
