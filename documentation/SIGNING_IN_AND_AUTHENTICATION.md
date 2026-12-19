@@ -1,55 +1,57 @@
-# 02 — Signing In & Authentication Governance
+# Signing in and managing authentication
 
-Flit provides enterprise-grade identity and session security with support for local administrative credentials and Microsoft Entra ID (Single Sign-On).
+Flit supports local accounts and optional Microsoft Entra ID sign-in. An
+administrator controls which users can access Flit and whether they have the
+`admin` or `user` role.
 
----
+## Local sign-in
 
-## Authentication Modes
+The first installation creates the bootstrap administrator configured during
+setup. Sign in with that account and replace its temporary password when
+prompted.
 
-### 1. Local Administrator Authentication
-- **Initial Setup**: Built-in bootstrap account with password-based authentication.
-- **Mandatory Rotation**: Initial temporary passwords require mandatory rotation upon first login.
-- **Complexity Requirements**: Passwords must be at least 12 characters long and include numbers and special characters.
-- **Storage**: Credentials are securely salted and hashed using bcrypt before database persistence.
+Administrators can create additional local users from **Access → Users**. A
+new or reset temporary password is shown once and must be delivered through a
+secure channel. The user must change it at the next sign-in.
 
-### 2. Microsoft Entra ID (Single Sign-On)
-- **Protocols**: Enterprise single sign-on integration via OAuth 2.0 / OpenID Connect (OIDC).
-- **Tenant Isolation**: When configured with your organization's Microsoft tenant (`MICROSOFT_TENANT_ID`, `MICROSOFT_CLIENT_ID`, and the mounted Microsoft client secret), users authenticate directly with corporate credentials.
-- **Provisioning and allowlisting**: Administrators can restrict Entra login to approved identities and add Team members by email before their first sign-in.
+Passwords must meet the installation's configured minimum length. The beta.6
+default is 12 characters; it does not impose separate number or symbol rules.
+Flit stores local passwords as Argon2id hashes and never displays an existing
+password.
 
----
+Repeated failed sign-in attempts can lock an account temporarily. An
+administrator can review the account status and reactivate a locked or disabled
+user from **Access → Users**.
 
-## Brute-Force & Lockout Protection
+## Microsoft Entra ID
 
-To safeguard gateway administration endpoints against credential stuffing and brute-force attacks:
+Entra sign-in requires the SSO Compose overlay and Microsoft application
+settings. Follow [Microsoft SSO login setup](MICROSOFT_SSO_SETUP.md) for the
+complete configuration.
 
-- **Lockout Threshold**: 5 consecutive failed login attempts.
-- **Lockout Duration**: 15 minutes before further attempts are evaluated.
-- **Session Security**: Sessions are secured using encrypted, HTTP-only, SameSite cookies with CSRF token protection on state-modifying requests.
-- **Header Hardening**: Emits strict security headers including `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and Content Security Policy (CSP).
+Administrators can add an email address to a Team before that person first
+signs in. Flit keeps the membership pending and activates it after the matching
+Entra identity signs in. This is an email-based assignment; beta.6 does not
+document automatic Entra group synchronization.
 
----
+## Roles
 
-## Role-Based Access Control (RBAC)
+| Role | Access |
+| --- | --- |
+| `admin` | Admin console, configuration, governance, analytics, and Chat |
+| `user` | Chat and resources granted through the user's Teams or keys |
 
-Flit separates access into two primary permission profiles:
+Role and account-status changes are administrator actions. Disabling a user
+blocks new access; review that user's keys and Team memberships separately when
+offboarding them.
 
-| Role | Default Landing Page | Permissions |
-| :--- | :--- | :--- |
-| **`admin`** | `/admin` | Manage models, providers, classifiers, virtual keys, teams, guardrails, analytics, and system configurations. |
-| **`user`** | `/chat` | Access web chat, attach documents for analysis, manage personal chat history, and toggle themes. Cannot access admin configurations. |
+## Sessions and account settings
 
----
+Browser sessions use an HTTP-only cookie and CSRF protection for state-changing
+requests. `SESSION_TTL_SECONDS` controls the local-session lifetime; the
+release default is one hour. Signing out invalidates the current server-side
+session.
 
-## Session Lifecycle & Expiration
-
-- **Session Lifetime**: Configurable through `SESSION_TTL_SECONDS`; the release default is one hour.
-- **Explicit Logout**: Clicking **Sign Out** immediately invalidates the server-side session token and clears client cookies.
-- **Password Reset**: Changing account credentials revokes all existing active sessions for that identity.
-
----
-
-## Next Steps
-
-- Review [CHAT_AND_DOCUMENT_ATTACHMENTS.md](CHAT_AND_DOCUMENT_ATTACHMENTS.md) for end-user chat features.
-- Jump to [VIRTUAL_KEYS_USERS_AND_TEAMS.md](VIRTUAL_KEYS_USERS_AND_TEAMS.md) for administering user accounts, teams, and virtual keys.
+A signed-in local user can change their password from **Account settings**.
+Entra-only users manage their corporate credential with Microsoft rather than
+through Flit.

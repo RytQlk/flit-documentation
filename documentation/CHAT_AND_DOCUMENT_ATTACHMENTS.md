@@ -1,70 +1,48 @@
-# 03 — Chat & Document Analysis
+# Chat and document attachments
 
-Flit provides authenticated, persistent chat for everyday enterprise
-productivity, multi-turn reasoning, retrieval, and multimodal document analysis.
+Flit Chat provides authenticated, persistent conversations using Automatic
+routing, an explicit tier, or a deployment available to the signed-in user.
 
----
+## Start a conversation
 
-## Selecting a Model or Tier
+1. Open **Chat** and start a new conversation.
+2. Select **Flit — Automatic**, an explicit tier, or an available deployment.
+3. Enter a prompt and send it.
 
-At the top of the chat stage, the model picker offers three operational modes:
+Automatic routing uses the active classifier. An explicit tier bypasses
+classification and is useful for model validation or when the required
+capability is already known.
 
-1. **`Flit — Automatic` (`auto`)** *(Default)*:
-   Flit automatically evaluates your prompt using the active classification pipeline and directs it to the most cost-effective tier (`low`, `medium`, or `high`) capable of answering your request.
-2. **Explicit Tiers (`low`, `medium`, `high`)**:
-   Select an explicit tier when you know the required complexity in advance:
-   - `low`: Quick summaries, greetings, grammar correction, translation.
-   - `medium`: Content generation, business correspondence, structured research.
-   - `high`: Deep code synthesis, architecture design, multi-stage logic proofs.
-3. **Specific Deployments**:
-   If enabled for your account or team, select pinned upstream deployments directly (e.g., `gpt-4o-prod`, `claude-3-5-sonnet`).
+Conversations are stored in PostgreSQL for the signed-in account and can be
+renamed or deleted from the sidebar. Flit checks ownership whenever history is
+read or saved.
 
----
+## Attach files
 
-## Supported File Attachments
+Use the attachment control or drag supported files into the composer. Beta.6
+supports common PDFs, Word documents, spreadsheets, text/code files, and image
+formats shown by the file picker.
 
-Attach documents to your conversation using the paperclip attachment icon or by dragging files directly into the prompt box:
+Document text is extracted and included in conversation context. Images are
+sent as vision input only when the selected model supports them. History keeps
+the extracted content and uploaded images rather than retaining every original
+document binary.
 
-| File Type | Extensions | Parsing Mechanism | Handling Details |
-| :--- | :--- | :--- | :--- |
-| **PDF Documents** | `.pdf` | Browser extraction | Extracted text is included in the request and retained with chat history. |
-| **Spreadsheets** | `.xlsx`, `.csv` | Tabular extraction | Sheets are converted into structured text for the model. |
-| **Word Documents** | `.docx` | Document extraction | Paragraph and document text is included in context. |
-| **Text & Code Files** | `.txt`, `.json`, `.md`, `.py`, `.ts`, `.sh`, `.yaml` and other supported text types | Text extraction | Text is included with the submitted message. |
-| **Images** | `.png`, `.jpg`, `.jpeg`, `.webp` | Vision input | Uploaded images are sent only to models that support image inputs. |
+Each image is limited to 8 MiB and a message can contain up to eight
+attachments. Provider context limits still apply, so split very large documents
+or reduce conversation history when an upstream model rejects the payload.
 
-History retains extracted document text and uploaded images, not every original
-document binary. Images are limited to 8 MiB each, with up to eight attachments
-per message. Provider and conversation payload limits still apply.
+Do not attach material that your organization's provider, retention, and
+guardrail policies do not permit.
 
----
+## Response behavior
 
-## Conversation Management
+Responses are saved progressively. If generation is interrupted, Chat marks
+the response incomplete rather than presenting it as complete. You can stop an
+active generation and retry when appropriate.
 
-- **Chronological Grouping**: The sidebar groups saved threads into **Today**, **Previous 7 Days**, and **Earlier**.
-- **Renaming & Deleting**: Automatically assigns a title from the first prompt turn; threads can be manually renamed or removed.
-- **Account Persistence**: Conversations are stored in PostgreSQL for the signed-in Flit account and are available across sessions and devices. Ownership is checked on every read and save.
-- **Keyboard Shortcuts**:
-  - `Enter`: Submit prompt.
-  - `Shift + Enter`: Insert new line without sending.
-  - `Esc`: Dismiss active dropdowns, model selector, or file previews.
+`Enter` sends a prompt and `Shift+Enter` inserts a new line.
 
----
-
-## Visual Theme & Typography
-
-Controls at the bottom of the chat sidebar allow personal styling adjustments:
-- **Theme Cycle**: System (OS default), Light, and Dark modes.
-- **Font Size Adjustments**: Increment (`A+`) or decrement (`A−`) font size by up to 6 points from the baseline to accommodate display preferences.
-
-Generated Mermaid diagrams and charts can be downloaded as SVG. Displayed
-images can be downloaded in their original supported format. Remote hosts may
-block image downloads through browser CORS policy, and expired links must be
-regenerated.
-
----
-
-## Next Steps
-
-- For administrators: Configure model routing in [MODEL_ADMINISTRATION_AND_TIERS.md](MODEL_ADMINISTRATION_AND_TIERS.md).
-- Learn how automatic routing decisions are made in [AUTOMATIC_REQUEST_CLASSIFICATION.md](AUTOMATIC_REQUEST_CLASSIFICATION.md).
+Rendered Mermaid diagrams can be downloaded as SVG. Displayed images can be
+downloaded when the source permits it; remote CORS policy or expired provider
+links can prevent the download.

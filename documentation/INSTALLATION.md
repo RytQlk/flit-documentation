@@ -1,7 +1,7 @@
 # Install Flit `0.1.0-beta.6`
 
-> **Beta:** This release is intended for evaluation and structured customer
-> testing. Do not expose the default HTTP installation directly to the internet.
+> **Beta:** Product interfaces, configuration, and documentation may change as
+> the release evolves.
 
 This guide installs Flit with Docker on macOS, Linux, or Windows. You do not
 need the private source repository, Git, a compiler, Azure CLI, or registry
@@ -9,7 +9,7 @@ credentials.
 
 ## Before you begin
 
-For a comfortable evaluation environment, provide:
+For a comfortable initial deployment, provide:
 
 - 4 CPU cores;
 - 8 GB RAM;
@@ -28,9 +28,9 @@ On Windows, run Docker Desktop with Linux containers and use `python` or
 `py -3` if `python3` is unavailable.
 
 The default topology includes PostgreSQL, Redis, Nginx, Flit Web, and the Flit
-Gateway. PostgreSQL and Redis use named Docker volumes. Optional Microsoft
-Entra sign-in, external PostgreSQL, TLS, and managed Presidio can be selected
-during setup or enabled through the documented configuration workflows.
+Gateway. PostgreSQL and Redis use named Docker volumes. Microsoft Entra sign-in,
+external PostgreSQL, and managed Presidio can be selected during setup or
+enabled later. The packaged TLS overlay can be enabled after setup.
 
 ## 1. Download and extract the release
 
@@ -76,7 +76,7 @@ Setup asks you to choose:
 - optional Microsoft Entra sign-in; and
 - optional Flit-managed Presidio.
 
-For a first local evaluation, accept bundled PostgreSQL and the default volume
+For a first local deployment, accept bundled PostgreSQL and the default volume
 names. Generated secrets are stored as owner-readable files under
 `src/deployment/docker/secrets/`. Back up this directory securely and never
 paste its contents into tickets or logs.
@@ -113,9 +113,9 @@ Open [http://localhost:4000](http://localhost:4000). Use the bootstrap
 administrator identity and temporary password printed by setup, then change the
 temporary password when prompted.
 
-For a remote machine, replace `localhost` with its approved hostname and put a
-trusted TLS ingress in front of Flit. Do not publish the default HTTP endpoint
-directly to the internet.
+For a remote machine, replace `localhost` with its approved hostname. For an
+internet-facing deployment, use a trusted TLS ingress or enable the verified
+[packaged Nginx TLS overlay](CONFIGURATION.md#nginx-tls).
 
 ## 5. Complete the first working setup
 

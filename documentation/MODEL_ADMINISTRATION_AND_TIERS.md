@@ -1,63 +1,51 @@
-# 04 — Model Administration & Tiers
+# Model administration and tiers
 
-The **Models** workspace allows administrators to register upstream LLM deployments, connect provider credentials, assign models to public capability tiers, and define fallback mechanisms.
+Administrators register upstream model deployments under **Models &
+providers** and make them available directly or through Flit's `low`, `medium`,
+and `high` public tiers.
 
----
+## Before adding a deployment
 
-## Architectural Principles
+Obtain the provider model identifier, endpoint, and credential required by the
+provider. The form shows the supported fields for the selected provider; use
+that form as the authoritative catalog for the installed release.
 
-1. **Immutable Identifiers**: Deployment ID, provider family, and provider-model ID cannot be edited once saved. This guarantees audit integrity and prevents broken routing pointers in active sessions.
-2. **Write-Only Credentials**: API keys and connection tokens are securely transmitted to the encrypted credential store and are **never** returned in API read responses or browser DOMs.
-3. **Strict Tier Membership**: Each registered text deployment belongs to exactly one public tier (`low`, `medium`, or `high`).
-4. **Load Balancing & Failover**: Multiple deployments registered within the same tier automatically load-balance requests. If an upstream provider rate-limits or returns a 5xx error, Flit automatically falls back to secondary replicas in the group.
+Choose the tier according to the capability and cost policy for your
+organization. Automatic classification can select only tiers with an active
+deployment.
 
----
+## Add and validate a deployment
 
-## Supported Providers & Protocols
+1. Open **Models & providers → Models** and select **Add deployment**.
+2. Choose the provider and enter a unique deployment name.
+3. Enter the provider model identifier and connection settings shown by the
+   form.
+4. Assign `low`, `medium`, or `high` when the deployment should participate in
+   tier routing.
+5. Enter pricing when the provider or model requires operator-supplied costs.
+6. Save, then send an explicit request to verify real provider connectivity.
 
-Flit exposes a reviewed provider catalog for common model services and
-OpenAI-compatible endpoints. Available fields and models are shown by the
-current release rather than guaranteed by this illustrative list:
+Saving validates and publishes the configuration, but it is not a provider
+completion test. A saved row can appear before every Gateway worker has
+refreshed; retry after the configured refresh interval before treating the
+deployment as unavailable.
 
-| Provider | Supported Models | Required Credentials & Configuration |
-| :--- | :--- | :--- |
-| **OpenAI** | GPT-4o, GPT-4o-mini, o1, o3-mini | API Key, optional Organization ID |
-| **Anthropic** | Claude 3.5 Sonnet, Claude 3.5 Haiku, Claude 3 Opus | API Key |
-| **Azure OpenAI** | GPT-4o, GPT-4o-mini, Embeddings | Endpoint URL, API Key, Deployment Name, API Version |
-| **Google Cloud Vertex / Gemini** | Gemini 1.5 Pro, Gemini 1.5 Flash, Gemini 2.0 | Service Account Key JSON or Gemini API Key, Project ID, Location |
-| **AWS Bedrock** | Claude 3.5 Sonnet, Llama 3.3, Amazon Titan | AWS Access Key ID, Secret Access Key, Region |
-| **Ollama / Local Endpoints** | Llama 3, Mistral, Qwen, DeepSeek | Host URL (e.g., `http://host.docker.internal:11434`), Model Tag |
-| **OpenRouter** | One explicit `author/model` ID per deployment | API Key, model ID, and manually entered pricing |
-| **Custom OpenAI-Compatible** | Any vLLM, TGI, or LiteLLM proxy instance | Base URL, API Key, Model Identifier |
+Credentials are write-only. Editing a deployment does not reveal a stored
+secret; provide a replacement only when rotating it.
 
----
+## Availability and lifecycle
 
-## Step-by-Step: Adding an Upstream Deployment
+More than one deployment can belong to a tier. LiteLLM performs routing within
+the active model group. Test the failure behavior you depend on with your own
+provider accounts and quotas; `/health/ready` reports Flit service readiness,
+not the health of every upstream model.
 
-1. Navigate to **Models & providers** in the admin console sidebar (`/admin`).
-2. Click **Add deployment** in the top action bar.
-3. **General Information**:
-   - **Deployment ID**: Enter a unique slug (e.g., `azure-gpt4o-eastus-01`).
-   - **Display Name**: Friendly name for UI lists (e.g., `Azure GPT-4o (East US)`).
-   - **Provider Family**: Select `Azure OpenAI`, `OpenAI`, `Anthropic`, etc.
-   - **Provider Model ID**: The upstream model name as expected by the provider (e.g., `gpt-4o`).
-4. **Tier Assignment**:
-   - Assign the deployment to `low`, `medium`, or `high`.
-5. **Connection Credentials**:
-   - Enter the API key, endpoint URL, or required headers.
-6. Click **Save deployment**. Flit validates the bounded configuration and commits the deployment. Verify provider connectivity with an explicit-tier request. Inventory refresh is asynchronous, so the saved row can appear before every Gateway worker is ready to route to it.
+Review classifier, key, Team, and vector-store dependencies before changing a
+deployment. Some identity fields are fixed after creation; create a replacement
+when the upstream identity changes and move references deliberately.
 
----
+Deletion can remain pending while Gateway cleanup retries. Do not recreate the
+same deployment immediately when the UI reports cleanup is still in progress.
 
-## Fallback & High-Availability Configurations
-
-When configuring a resilient deployment, register multiple reviewed replicas in
-a tier and test provider failure behavior. `/health/ready` reports Flit service
-readiness; it is not a per-provider health-probe configuration interface.
-
----
-
-## Next Steps
-
-- Proceed to [AUTOMATIC_REQUEST_CLASSIFICATION.md](AUTOMATIC_REQUEST_CLASSIFICATION.md) to configure how incoming prompts are categorized into these tiers.
-- Review [VIRTUAL_KEYS_USERS_AND_TEAMS.md](VIRTUAL_KEYS_USERS_AND_TEAMS.md) to manage virtual keys that grant access to these models.
+Configure tier selection in [Automatic request
+classification](AUTOMATIC_REQUEST_CLASSIFICATION.md).

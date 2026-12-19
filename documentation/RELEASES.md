@@ -1,9 +1,5 @@
 # Flit releases
 
-> **Work in progress:** This guide will define release channels, compatibility,
-> release notes, checksums, upgrade requirements, rollback constraints, and
-> support windows.
-
 During beta, always install from a versioned GitHub Release asset. Keep the ZIP
 or its release link so the exact version can be identified later.
 
@@ -19,6 +15,9 @@ manifest and `SHA256SUMS` are optional verification aids for controlled
 distribution and compliance workflows.
 
 ## 0.1.0-beta.6
+
+[Download Flit 0.1.0-beta.6 and its verification
+artifacts](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
 
 - Documents and validates the complete Knowledge + LLM adoption path from
   Classifier LLM teacher setup through curated snapshots, shadow evaluation,
