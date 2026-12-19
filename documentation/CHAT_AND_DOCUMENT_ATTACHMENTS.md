@@ -1,6 +1,7 @@
 # 03 — Chat & Document Analysis
 
-Flit provides a high-performance web chat experience designed for everyday enterprise productivity, multi-turn reasoning, and multimodal document analysis.
+Flit provides authenticated, persistent chat for everyday enterprise
+productivity, multi-turn reasoning, retrieval, and multimodal document analysis.
 
 ---
 
@@ -26,21 +27,23 @@ Attach documents to your conversation using the paperclip attachment icon or by 
 
 | File Type | Extensions | Parsing Mechanism | Handling Details |
 | :--- | :--- | :--- | :--- |
-| **PDF Documents** | `.pdf` | Client-Side / WebAssembly | Text and structure are extracted locally in your browser before submission. Keeps file data private. |
-| **Spreadsheets** | `.xlsx`, `.csv` | Tabular Markdown Parser | Sheets are converted into clean markdown tables with column headers so the model can inspect rows and calculate figures. |
-| **Word Documents** | `.docx` | Rich Text Extractor | Formatted paragraphs, headings, and bullet points are parsed into readable context. |
-| **Text & Code Files** | `.txt`, `.json`, `.md`, `.py`, `.ts`, `.sh`, `.yaml` | Raw UTF-8 Reader | Injected as fenced code blocks with language indicators. |
-| **Images** | `.png`, `.jpg`, `.jpeg`, `.webp` | Base64 Vision Payload | Sent as multimodal vision messages to models with image understanding. |
+| **PDF Documents** | `.pdf` | Browser extraction | Extracted text is included in the request and retained with chat history. |
+| **Spreadsheets** | `.xlsx`, `.csv` | Tabular extraction | Sheets are converted into structured text for the model. |
+| **Word Documents** | `.docx` | Document extraction | Paragraph and document text is included in context. |
+| **Text & Code Files** | `.txt`, `.json`, `.md`, `.py`, `.ts`, `.sh`, `.yaml` and other supported text types | Text extraction | Text is included with the submitted message. |
+| **Images** | `.png`, `.jpg`, `.jpeg`, `.webp` | Vision input | Uploaded images are sent only to models that support image inputs. |
 
-> **File Constraints**: Maximum 10 MB per individual file. Attachments are parsed in memory and tied to the active conversation turn.
+History retains extracted document text and uploaded images, not every original
+document binary. Images are limited to 8 MiB each, with up to eight attachments
+per message. Provider and conversation payload limits still apply.
 
 ---
 
 ## Conversation Management
 
-- **Chronological Grouping**: Left sidebar groups past threads into **Today**, **Yesterday**, **Previous 7 Days**, and **Older**.
+- **Chronological Grouping**: The sidebar groups saved threads into **Today**, **Previous 7 Days**, and **Earlier**.
 - **Renaming & Deleting**: Automatically assigns a title from the first prompt turn; threads can be manually renamed or removed.
-- **Client-Side Persistence**: Chat history is persisted in browser storage keyed to your authenticated session.
+- **Account Persistence**: Conversations are stored in PostgreSQL for the signed-in Flit account and are available across sessions and devices. Ownership is checked on every read and save.
 - **Keyboard Shortcuts**:
   - `Enter`: Submit prompt.
   - `Shift + Enter`: Insert new line without sending.
@@ -53,6 +56,11 @@ Attach documents to your conversation using the paperclip attachment icon or by 
 Controls at the bottom of the chat sidebar allow personal styling adjustments:
 - **Theme Cycle**: System (OS default), Light, and Dark modes.
 - **Font Size Adjustments**: Increment (`A+`) or decrement (`A−`) font size by up to 6 points from the baseline to accommodate display preferences.
+
+Generated Mermaid diagrams and charts can be downloaded as SVG. Displayed
+images can be downloaded in their original supported format. Remote hosts may
+block image downloads through browser CORS policy, and expired links must be
+regenerated.
 
 ---
 

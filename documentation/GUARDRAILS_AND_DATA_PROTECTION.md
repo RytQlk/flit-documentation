@@ -42,7 +42,9 @@ Flit integrates Data Loss Prevention (DLP), Personally Identifiable Information 
 
 ## Microsoft Presidio Integration
 
-Flit embeds Microsoft Presidio analyzers to detect and handle sensitive entities:
+Flit can deploy managed Microsoft Presidio analyzers to detect and handle
+sensitive entities. Presidio is optional; enable it through the supported setup
+or reconfiguration workflow before creating a managed policy.
 
 ### Detected Entity Categories
 - **Financial & Banking**: Credit card numbers, bank account numbers, IBANs, CVVs.
@@ -68,18 +70,24 @@ Administrators can configure granular action policies per rule or across the org
 
 ---
 
-## Prompt Injection & Jailbreak Defense
+## Monitoring and logging safety
 
-In addition to PII redaction, Flit provides safety checks against adversarial prompt manipulation:
-- **System Prompt Integrity**: Verifies that user turns do not attempt to override system guardrails or leak internal instructions.
-- **Heuristic Pattern Analysis**: Blocks common jailbreak framing patterns and unauthorized instruction injection.
+Open **Analytics → Guardrail analytics** to review native evaluation counts,
+passed and blocked outcomes, pass and block rates, daily trends, priced and
+unpriced usage, and paginated execution logs.
 
----
+Counts represent guardrail evaluations rather than unique requests. Multiple
+checks can run for one request, and a successful mask can count as passed.
+Unavailable latency, cost, or outcome data remains unavailable rather than
+being inferred.
 
-## Auditing, Compliance & Logging Safety
+Retained input/output snippets and reasons depend on the upstream logging
+configuration and may contain sensitive content. Guardrail analytics is
+administrator-only, but opening it does not enable additional logging. Review
+retention and provider logging settings before using real customer data.
 
-- **Zero-Storage of Raw Secrets**: Flit logs metadata regarding detection events (e.g., entity type, timestamp, virtual key ID, character offset) but **never** persists raw unredacted values in persistent disk logs or database rows.
-- **Audit Reports**: Compliance officers can export redaction frequency reports and review trend lines by department or team in the admin console.
+This guide does not claim general prompt-injection or jailbreak protection.
+Only configured guardrails and their documented provider behavior are applied.
 
 ---
 

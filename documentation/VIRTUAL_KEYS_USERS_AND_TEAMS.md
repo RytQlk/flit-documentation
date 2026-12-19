@@ -33,7 +33,9 @@ Flit enforces multi-tenant enterprise governance, quota controls, and access bou
 
 ## 1. Virtual API Keys
 
-Applications, services, and developers never receive direct provider credentials (such as raw OpenAI or Anthropic API keys). Instead, they consume Flit using **Virtual Keys** (`fk-...`):
+Applications, services, and developers never receive direct provider
+credentials. They call Flit with a generated **Virtual Key** whose plaintext is
+shown once.
 
 ### Key Capabilities & Policy Constraints
 - **Model Whitelisting**: Restrict a virtual key to specific tiers (`auto`, `low`, `medium`, `high`) or individual pinned deployments.
@@ -51,9 +53,8 @@ Applications, services, and developers never receive direct provider credentials
 Teams group users and virtual keys to represent business units, departments, or application projects:
 
 - **Shared Budgets**: Set total monthly budgets allocated across all keys belonging to the team.
-- **Default Tier Rules**: Configure team-level default model fallbacks.
 - **Team Analytics**: Track token consumption, cost attribution, and request trends partitioned by team.
-- **Member Management**: Assign users to teams with specific roles (`owner`, `member`, `viewer`).
+- **Member Management**: Add existing users or pre-stage an approved Entra email before first sign-in.
 
 ---
 
@@ -71,7 +72,7 @@ Flit supports both internal directory accounts and enterprise federated single s
 
 ## Managing Virtual Keys via Admin Console
 
-1. Navigate to **Access governance > Virtual keys** in the admin sidebar.
+1. Navigate to **Access → Virtual keys** in the admin sidebar.
 2. Click **Create virtual key**.
 3. Enter key details:
    - **Key Name / Description**: e.g., "Customer Portal Production".
@@ -80,7 +81,7 @@ Flit supports both internal directory accounts and enterprise federated single s
    - **Budget Cap & Reset Interval**: e.g., `$500.00 / month`.
    - **Rate Limits**: e.g., `120 RPM`.
 4. Click **Generate key**.
-5. Copy the revealed key (`fk-...`) and store it securely.
+5. Copy the revealed key and store it securely; it cannot be displayed again.
 
 ---
 

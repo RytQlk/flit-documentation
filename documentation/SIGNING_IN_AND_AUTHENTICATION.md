@@ -14,8 +14,8 @@ Flit provides enterprise-grade identity and session security with support for lo
 
 ### 2. Microsoft Entra ID (Single Sign-On)
 - **Protocols**: Enterprise single sign-on integration via OAuth 2.0 / OpenID Connect (OIDC).
-- **Tenant Isolation**: When configured with your organization's Azure tenant (`AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, and `AZURE_CLIENT_SECRET`), users authenticate directly with corporate credentials.
-- **Just-In-Time Provisioning**: Authenticated corporate identities are automatically provisioned in Flit with appropriate role attribution (`admin` or `user`).
+- **Tenant Isolation**: When configured with your organization's Microsoft tenant (`MICROSOFT_TENANT_ID`, `MICROSOFT_CLIENT_ID`, and the mounted Microsoft client secret), users authenticate directly with corporate credentials.
+- **Provisioning and allowlisting**: Administrators can restrict Entra login to approved identities and add Team members by email before their first sign-in.
 
 ---
 
@@ -43,7 +43,7 @@ Flit separates access into two primary permission profiles:
 
 ## Session Lifecycle & Expiration
 
-- **Inactivity Timeout**: Configurable session lifetime (defaults to 8 hours).
+- **Session Lifetime**: Configurable through `SESSION_TTL_SECONDS`; the release default is one hour.
 - **Explicit Logout**: Clicking **Sign Out** immediately invalidates the server-side session token and clears client cookies.
 - **Password Reset**: Changing account credentials revokes all existing active sessions for that identity.
 

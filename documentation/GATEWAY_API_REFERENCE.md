@@ -10,7 +10,7 @@ Flit provides full protocol compatibility with standard OpenAI client libraries,
 - **Authentication**: Pass your Flit Virtual Key in the standard HTTP `Authorization` header:
 
 ```http
-Authorization: Bearer fk-your-virtual-key-secret
+Authorization: Bearer YOUR_FLIT_KEY
 ```
 
 ---
@@ -30,7 +30,7 @@ Authorization: Bearer fk-your-virtual-key-secret
 
 When sending requests to `/v1/chat/completions`, the `"model"` field accepts the following formats:
 
-- `"model": "auto"` *(Recommended)*: Dynamically routed via the active classification engine (`Regex` -> `Classifier LLM`) to `low`, `medium`, or `high`.
+- `"model": "auto"` *(Recommended)*: Dynamically routed by the active Regex, Classifier LLM, Hybrid, or Knowledge + LLM method to `low`, `medium`, or `high`.
 - `"model": "low"`: Explicitly routes to the configured Low tier pool (fast, economical).
 - `"model": "medium"`: Explicitly routes to the configured Medium tier pool (balanced).
 - `"model": "high"`: Explicitly routes to the configured High tier pool (reasoning).
@@ -45,7 +45,7 @@ When sending requests to `/v1/chat/completions`, the `"model"` field accepts the
 ```bash
 curl -X POST http://localhost:4000/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer fk-your-virtual-key-secret" \
+  -H "Authorization: Bearer YOUR_FLIT_KEY" \
   -d '{
     "model": "auto",
     "messages": [
@@ -95,7 +95,7 @@ curl -X POST http://localhost:4000/v1/chat/completions \
 ```bash
 curl -N -X POST http://localhost:4000/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer fk-your-virtual-key-secret" \
+  -H "Authorization: Bearer YOUR_FLIT_KEY" \
   -d '{
     "model": "auto",
     "stream": true,
@@ -118,7 +118,7 @@ from openai import OpenAI
 # Initialize client pointing to Flit gateway
 client = OpenAI(
     base_url="http://localhost:4000/v1",
-    api_key="fk-your-virtual-key-secret",
+    api_key="YOUR_FLIT_KEY",
 )
 
 # Dispatch completion with automatic routing
@@ -144,7 +144,7 @@ import OpenAI from "openai";
 
 const openai = new OpenAI({
   baseURL: "http://localhost:4000/v1",
-  apiKey: process.env.FLIT_VIRTUAL_KEY || "fk-your-virtual-key-secret",
+  apiKey: process.env.FLIT_VIRTUAL_KEY || "YOUR_FLIT_KEY",
 });
 
 async function main() {
@@ -165,7 +165,8 @@ main().catch(console.error);
 
 ## Standard Error Codes & Responses
 
-Flit emits RFC 7807 compliant error payloads:
+Errors use bounded HTTP status codes and safe response details. Exact upstream
+provider errors and credentials are not exposed. Common categories include:
 
 | HTTP Status | Error Code | Reason & Remediation |
 | :--- | :--- | :--- |

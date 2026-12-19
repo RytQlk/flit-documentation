@@ -4,8 +4,8 @@
 > release notes, checksums, upgrade requirements, rollback constraints, and
 > support windows.
 
-During beta, always install from a versioned GitHub Release asset and retain its
-manifest with the release ZIP.
+During beta, always install from a versioned GitHub Release asset. Keep the ZIP
+or its release link so the exact version can be identified later.
 
 Each release provides a versioned manifest beside the ZIP and embeds the same
 data as `release-manifest.json` inside the archive. The external file lets
@@ -14,9 +14,29 @@ platforms, and exact image digests without downloading the ZIP. The embedded
 copy keeps an extracted installation self-describing if it is later separated
 from the GitHub release page.
 
-The embedded manifest is sufficient for installation. The external copy is a
-metadata convenience, not by itself proof of ZIP integrity. Verify the ZIP
-against the release's `SHA256SUMS` before extraction.
+The embedded manifest is sufficient for ordinary installation. The external
+manifest and `SHA256SUMS` are optional verification aids for controlled
+distribution and compliance workflows.
+
+## 0.1.0-beta.6
+
+- Documents and validates the complete Knowledge + LLM adoption path from
+  Classifier LLM teacher setup through curated snapshots, shadow evaluation,
+  activation, and background learning.
+- Adds OpenRouter as a reviewed model provider and prevents duplicate model
+  deployment registrations while refreshing model inventory automatically.
+- Exposes routing decisions in inference responses and Chat.
+- Adds an MCP selector to Chat and makes Automatic routing an independent access
+  grant.
+- Adds SSO-only login mode, Entra login allowlisting, email-based Team
+  onboarding, and administration improvements for users, Teams, and keys.
+- Adds Mermaid rendering, charts, visual downloads, and concise Chat titles.
+- Includes Knowledge + LLM reliability corrections and clearer customer
+  installation, configuration, and troubleshooting guidance.
+
+The release bundles Linux images for amd64 and arm64. Back up PostgreSQL and
+the secret directory before upgrading. Review migration compatibility before
+attempting an application rollback.
 
 ## 0.1.0-beta.5
 
@@ -32,7 +52,7 @@ against the release's `SHA256SUMS` before extraction.
 - Updates the pinned LiteLLM baseline to v1.106.4.
 
 The release bundles Linux images for amd64 and arm64. See the
-[installation guide](INSTALLATION.md) for checksums, setup, and upgrade steps.
+[installation guide](INSTALLATION.md) for setup and upgrade steps.
 Back up PostgreSQL before upgrading and review database migration compatibility
 before attempting a rollback.
 

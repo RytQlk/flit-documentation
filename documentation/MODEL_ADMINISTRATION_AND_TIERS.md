@@ -15,7 +15,9 @@ The **Models** workspace allows administrators to register upstream LLM deployme
 
 ## Supported Providers & Protocols
 
-Flit natively integrates with all major AI model providers:
+Flit exposes a reviewed provider catalog for common model services and
+OpenAI-compatible endpoints. Available fields and models are shown by the
+current release rather than guaranteed by this illustrative list:
 
 | Provider | Supported Models | Required Credentials & Configuration |
 | :--- | :--- | :--- |
@@ -25,6 +27,7 @@ Flit natively integrates with all major AI model providers:
 | **Google Cloud Vertex / Gemini** | Gemini 1.5 Pro, Gemini 1.5 Flash, Gemini 2.0 | Service Account Key JSON or Gemini API Key, Project ID, Location |
 | **AWS Bedrock** | Claude 3.5 Sonnet, Llama 3.3, Amazon Titan | AWS Access Key ID, Secret Access Key, Region |
 | **Ollama / Local Endpoints** | Llama 3, Mistral, Qwen, DeepSeek | Host URL (e.g., `http://host.docker.internal:11434`), Model Tag |
+| **OpenRouter** | One explicit `author/model` ID per deployment | API Key, model ID, and manually entered pricing |
 | **Custom OpenAI-Compatible** | Any vLLM, TGI, or LiteLLM proxy instance | Base URL, API Key, Model Identifier |
 
 ---
@@ -42,15 +45,15 @@ Flit natively integrates with all major AI model providers:
    - Assign the deployment to `low`, `medium`, or `high`.
 5. **Connection Credentials**:
    - Enter the API key, endpoint URL, or required headers.
-6. Click **Save deployment**. Flit validates connectivity and commits the deployment. Traffic routed to that tier will immediately begin utilizing the new deployment.
+6. Click **Save deployment**. Flit validates the bounded configuration and commits the deployment. Verify provider connectivity with an explicit-tier request. Inventory refresh is asynchronous, so the saved row can appear before every Gateway worker is ready to route to it.
 
 ---
 
 ## Fallback & High-Availability Configurations
 
-When configuring production deployments:
-- Register at least two independent provider deployments for each tier (e.g., Azure OpenAI as primary, Anthropic or OpenAI Direct as secondary).
-- Set up health probes (`/health/ready`) to ensure unhealthy provider endpoints are removed from rotation before client requests fail.
+When configuring a resilient deployment, register multiple reviewed replicas in
+a tier and test provider failure behavior. `/health/ready` reports Flit service
+readiness; it is not a per-provider health-probe configuration interface.
 
 ---
 
