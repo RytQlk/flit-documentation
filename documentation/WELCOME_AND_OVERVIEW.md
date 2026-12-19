@@ -52,11 +52,15 @@
 
 Rather than exposing sprawling provider-specific identifiers to application developers, Flit normalizes text models into three stable tiers:
 
-| Tier | Target Workloads | Typical Target Models | Latency & Cost Profile |
-| :--- | :--- | :--- | :--- |
-| **`low`** | High-throughput, simple extraction, summarizing, categorization, greetings | GPT-4o-mini, Claude 3.5 Haiku, Gemini Flash | Sub-second latency, lowest token cost (up to 95% savings) |
-| **`medium`** | General conversational assistance, drafting, and structured analysis | GPT-4o, Claude 3.5 Sonnet, Gemini Pro | Balanced capability and cost |
-| **`high`** | Complex multi-step reasoning, advanced code synthesis, mathematical proofs | o1, o3-mini, Claude Opus | Maximum capability for demanding tasks |
+| Tier | Intended policy |
+| :--- | :--- |
+| **`low`** | The organization's economical option for routine work. |
+| **`medium`** | The organization's balance of capability, latency, and cost. |
+| **`high`** | The organization's most capable option for demanding work. |
+
+Administrators choose the deployments assigned to each tier. Flit does not
+guarantee a particular model, latency, quality level, or savings percentage for
+a tier name.
 
 ---
 
@@ -71,11 +75,3 @@ qualified compatible reviewed example and falls back to its captured Classifier
 LLM teacher for every other request. Build and evaluate Knowledge while
 Classifier LLM is active, then activate Knowledge routing only after reviewing
 representative shadow evidence.
-
----
-
-## Next Steps
-
-- Proceed to [SIGNING_IN_AND_AUTHENTICATION.md](SIGNING_IN_AND_AUTHENTICATION.md) to understand authentication and security settings.
-- Explore [CHAT_AND_DOCUMENT_ATTACHMENTS.md](CHAT_AND_DOCUMENT_ATTACHMENTS.md) for end-user chat features.
-- Review [MODEL_ADMINISTRATION_AND_TIERS.md](MODEL_ADMINISTRATION_AND_TIERS.md) to register model providers.

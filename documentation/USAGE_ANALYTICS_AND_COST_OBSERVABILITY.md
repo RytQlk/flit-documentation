@@ -1,4 +1,4 @@
-# 08 — Usage Analytics & Spend Observability
+# Usage analytics and cost observability
 
 Flit presents recorded gateway usage, token flow, routing dimensions, and
 calculated spend. Recent activity can take time to appear, and recorded spend
@@ -69,10 +69,3 @@ Administrators can drill down into usage across distinct organizational dimensio
 - Estimated savings compares current recorded traffic with current High-tier
   prices. It is not a reconstruction of historical provider billing.
 - Classifier overhead is reported separately from primary Flit inference.
-
----
-
-## Next Steps
-
-- Integrate external tool servers in [MCP_TOOLS_AND_EXTERNAL_AGENTS.md](MCP_TOOLS_AND_EXTERNAL_AGENTS.md).
-- Review client SDK examples and API specs in [GATEWAY_API_REFERENCE.md](GATEWAY_API_REFERENCE.md).

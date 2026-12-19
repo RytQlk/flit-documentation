@@ -1,6 +1,9 @@
-# 10 — OpenAI-Compatible Gateway API Reference
+# Gateway API reference
 
-Flit provides full protocol compatibility with standard OpenAI client libraries, HTTP clients, and AI frameworks (e.g., LangChain, LlamaIndex, LiteLLM SDK). Applications can point to Flit simply by updating the API base URL and passing a Flit Virtual Key.
+Flit exposes the supported OpenAI-compatible Gateway endpoints through standard
+HTTP and OpenAI SDK clients. Configure the client base URL and authenticate with
+a Flit virtual key. Validate framework-specific behavior your application
+depends on against the installed release.
 
 ---
 
@@ -173,12 +176,6 @@ provider errors and credentials are not exposed. Common categories include:
 | **`401 Unauthorized`** | `invalid_api_key` | Virtual key missing, malformed, or expired. |
 | **`403 Forbidden`** | `model_not_allowed` | The virtual key is not authorized for the requested model tier or deployment. |
 | **`429 Too Many Requests`** | `rate_limit_exceeded` | The virtual key has exceeded its configured RPM or TPM threshold. |
-| **`429 Too Many Requests`** | `budget_exceeded` | The monthly dollar spend limit for the virtual key or owning team has been reached. |
+| **`429 Too Many Requests`** | `budget_exceeded` | An applicable user or Team budget has been reached. |
 | **`400 Bad Request`** | `guardrail_violation` | Sensitive PII or blocked content was detected under a `BLOCK` guardrail policy. |
 | **`502 Bad Gateway`** | `upstream_provider_error` | Upstream model provider returned an error, and all configured fallbacks failed. |
-
----
-
-## Next Steps
-
-- Return to the [Table of Contents](../README.md) for navigation across all sections.

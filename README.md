@@ -17,7 +17,7 @@ every application and user.
 - A browser-based administration and chat experience.
 - Local administrator accounts and optional Microsoft Entra sign-in.
 - Virtual model tiers named `low`, `medium`, and `high`.
-- The `flit` automatic selector for policy-aware request classification.
+- The `auto` model selector for policy-aware request classification.
 - Optional Knowledge + LLM classification with reviewed collections, shadow
   evaluation, safe LLM fallback, and background learning.
 - Exact model deployment access when deliberate pinning is required.
@@ -32,7 +32,7 @@ deployment before inference requests can succeed.
 
 ## Current release
 
-The current tester release is [`0.1.0-beta.6`](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
+The current tester release is [`0.1.0-beta.6`](https://github.com/RytQlk/flit/releases/tag/0.1.0-beta.6).
 Its application images are published in the public Flit Azure Container
 Registry:
 
@@ -47,7 +47,7 @@ support both `linux/amd64` and `linux/arm64`. The images can be pulled
 anonymously; testers do not need an Azure account or registry credentials.
 
 Download the installation ZIP from the
-[`0.1.0-beta.6` GitHub prerelease](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
+[`0.1.0-beta.6` GitHub prerelease](https://github.com/RytQlk/flit/releases/tag/0.1.0-beta.6).
 Optional manifest and checksum files are provided for operators who need
 artifact verification.
 
@@ -88,13 +88,13 @@ unreviewed internet-facing production deployment.
 | [Getting started](documentation/GETTING_STARTED.md) | Available | First login, model setup, Automatic routing, access, and a first request. |
 | [Configuration](documentation/CONFIGURATION.md) | Available | Public environment settings, safe reconfiguration, storage, identity, RAG, custom costs, runtime sizing, TLS, and secrets. |
 | [Troubleshooting](documentation/TROUBLESHOOTING.md) | Available | Safe diagnostics and recovery for common installation and runtime failures. |
-| [Releases](documentation/RELEASES.md) | WIP | Release channels, compatibility, upgrade, and rollback policy. |
+| [Releases](documentation/RELEASES.md) | Available | Beta release history, artifacts, upgrade cautions, and rollback constraints. |
 | [Security](SECURITY.md) | WIP | Private vulnerability reporting and safe diagnostics. |
 | [Support](SUPPORT.md) | WIP | Beta support scope and bug-report expectations. |
 | [Signing in & authentication](documentation/SIGNING_IN_AND_AUTHENTICATION.md) | Available | Local credentials, session security, and authentication governance. |
 | [Microsoft SSO login](documentation/MICROSOFT_SSO_SETUP.md) | Available | Configure Microsoft Entra sign-in for Flit. |
 | [Chat & document analysis](documentation/CHAT_AND_DOCUMENT_ATTACHMENTS.md) | Available | Web chat UI, model picker, file attachments, and thread management. |
-| [Model administration & tiers](documentation/MODEL_ADMINISTRATION_AND_TIERS.md) | Available | Register upstream deployments, credentials, capability tiers, and failover. |
+| [Model administration & tiers](documentation/MODEL_ADMINISTRATION_AND_TIERS.md) | Available | Register and validate upstream deployments, credentials, and capability tiers. |
 | [Vector stores and retrieval](documentation/VECTOR_STORES_AND_RETRIEVAL.md) | Available | Register existing stores, grant access, and retrieve context in Chat. |
 | [Automatic request classification](documentation/AUTOMATIC_REQUEST_CLASSIFICATION.md) | Available | Dynamic tier routing using Regex, Classifier LLM, Hybrid, or Knowledge + LLM. |
 | [Knowledge + LLM](documentation/KNOWLEDGE_LLM.md) | Available | Enable, curate, shadow-evaluate, activate, and operate Knowledge-assisted classification. |

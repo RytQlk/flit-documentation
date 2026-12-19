@@ -1,91 +1,51 @@
-# 06 — Virtual Keys, Users & Teams Access Governance
+# Users, Teams, and virtual keys
 
-Flit enforces multi-tenant enterprise governance, quota controls, and access boundaries through **Virtual Keys** and **Team** abstractions.
+Use **Access** to manage people and API clients. Users provide identity, Teams
+provide shared policy and resource access, and virtual keys authenticate API
+requests without exposing provider credentials.
 
----
+## Users
 
-## Architecture of Multi-Tenancy
+Under **Access → Users**, administrators can create local users, assign the
+`admin` or `user` role, disable or reactivate an account, and reset a local
+password. A generated temporary password is shown once.
 
-```
-                              +-----------------------+
-                              |      Organization     |
-                              +-----------+-----------+
-                                          |
-                      +-------------------+-------------------+
-                      |                                       |
-                      v                                       v
-             +-----------------+                     +-----------------+
-             |   Team: Alpha   |                     |    Team: Beta   |
-             | Monthly Cap: $1k|                     | Monthly Cap: $5k|
-             +--------+--------+                     +--------+--------+
-                      |                                       |
-           +----------+----------+                 +----------+----------+
-           |                     |                 |                     |
-           v                     v                 v                     v
-    +-------------+       +-------------+   +-------------+       +-------------+
-    | Virtual Key |       | Virtual Key |   | Virtual Key |       | Virtual Key |
-    |   (Backend) |       |   (Mobile)  |   | (Analytics) |       |  (Internal) |
-    | RPM: 100    |       | RPM: 50     |   | TPM: 500k   |       | Scoped: low |
-    +-------------+       +-------------+   +-------------+       +-------------+
-```
+An Entra user normally appears after the first approved sign-in. A Team can
+also hold a pending email assignment that activates when the matching identity
+signs in.
 
----
+## Teams
 
-## 1. Virtual API Keys
+Create a Team to share model and resource access and to apply common limits.
+The Team editor supports model, MCP server, agent, and vector-store grants;
+members and pending email assignments; optional budgets and reset durations;
+RPM and TPM limits; and a blocked state.
 
-Applications, services, and developers never receive direct provider
-credentials. They call Flit with a generated **Virtual Key** whose plaintext is
-shown once.
+Blank limits mean no limit. Cost and token usage are known after a request
+finishes, so the request that crosses a budget or token limit can complete.
+Subsequent requests are blocked while the recorded limit remains exceeded.
 
-### Key Capabilities & Policy Constraints
-- **Model Whitelisting**: Restrict a virtual key to specific tiers (`auto`, `low`, `medium`, `high`) or individual pinned deployments.
-- **Rate Limits**:
-  - **Requests Per Minute (RPM)**: Throttles peak request concurrency to protect upstream quotas.
-  - **Tokens Per Minute (TPM)**: Throttles token volume to prevent runaway agent loops.
-- **Spend Budgets**: Define hard dollar spend caps per calendar month. Requests automatically return `HTTP 429 Insufficient Budget` when limits are reached.
-- **Expiration Policies**: Issue short-lived keys for contractors, CI/CD pipelines, or temporary evaluation.
-- **One-Time Secret Reveal**: The plaintext API key secret is presented exactly once upon creation. Flit stores only cryptographically secure hashes.
+Policy changes apply to the Team's existing keys. Review a Team before deleting
+it because deletion also affects associated virtual keys and memberships.
 
----
+## Virtual keys
 
-## 2. Teams & Project Ownership
+Create a personal key from **Access → Virtual keys**, or manage shared and
+member-owned keys from a Team. Choose the owner, optional expiration duration,
+and resource grants supported by the form.
 
-Teams group users and virtual keys to represent business units, departments, or application projects:
+The plaintext secret is shown once after creation or rotation:
 
-- **Shared Budgets**: Set total monthly budgets allocated across all keys belonging to the team.
-- **Team Analytics**: Track token consumption, cost attribution, and request trends partitioned by team.
-- **Member Management**: Add existing users or pre-stage an approved Entra email before first sign-in.
+1. Copy it before dismissing the notice.
+2. Store it in an approved secret manager.
+3. Send it as `Authorization: Bearer <key>` to the Gateway.
 
----
+Flit cannot display the secret again. Rotation can take a short time to reach
+native authorization caches, so update clients promptly and do not treat it as
+instantaneous for in-flight requests.
 
-## 3. User Identity & RBAC
+Keys can be blocked, unblocked, edited, rotated, or deleted. A key's grants
+cannot exceed the effective access of its owner or Team.
 
-Flit supports both internal directory accounts and enterprise federated single sign-on:
-
-- **Local Users**: Created and managed by administrators with salted bcrypt password storage.
-- **Microsoft Entra ID (SSO)**: Automated user mapping based on enterprise email domains and groups.
-- **Role Permissions**:
-  - `admin`: Full configuration access to gateway settings, providers, teams, keys, and security guardrails.
-  - `user`: Access restricted to the web chat interface and document attachments.
-
----
-
-## Managing Virtual Keys via Admin Console
-
-1. Navigate to **Access → Virtual keys** in the admin sidebar.
-2. Click **Create virtual key**.
-3. Enter key details:
-   - **Key Name / Description**: e.g., "Customer Portal Production".
-   - **Team Assignment**: Select the owning team (e.g., "Frontend Apps").
-   - **Allowed Models**: Select `auto`, or restrict to specific tiers/deployments.
-   - **Budget Cap & Reset Interval**: e.g., `$500.00 / month`.
-   - **Rate Limits**: e.g., `120 RPM`.
-4. Click **Generate key**.
-5. Copy the revealed key and store it securely; it cannot be displayed again.
-
----
-
-## Next Steps
-
-- Explore in-proxy DLP and privacy controls in [GUARDRAILS_AND_DATA_PROTECTION.md](GUARDRAILS_AND_DATA_PROTECTION.md).
-- Learn how spend and tokens are tracked in [USAGE_ANALYTICS_AND_COST_OBSERVABILITY.md](USAGE_ANALYTICS_AND_COST_OBSERVABILITY.md).
+Review attributed traffic in [Usage analytics and cost
+observability](USAGE_ANALYTICS_AND_COST_OBSERVABILITY.md).

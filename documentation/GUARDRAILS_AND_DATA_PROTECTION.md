@@ -1,4 +1,4 @@
-# 07 — Guardrails & Data Protection
+# Guardrails and data protection
 
 Flit integrates Data Loss Prevention (DLP), Personally Identifiable Information (PII) detection, and content safety filters directly into the gateway proxy layer.
 
@@ -46,12 +46,10 @@ Flit can deploy managed Microsoft Presidio analyzers to detect and handle
 sensitive entities. Presidio is optional; enable it through the supported setup
 or reconfiguration workflow before creating a managed policy.
 
-### Detected Entity Categories
-- **Financial & Banking**: Credit card numbers, bank account numbers, IBANs, CVVs.
-- **National Identifiers**: US Social Security Numbers (SSN), UK National Insurance numbers, national tax IDs.
-- **Contact & Personal Data**: Email addresses, mobile phone numbers, physical addresses.
-- **Technical Identifiers**: IP addresses, MAC addresses, internal hostnames.
-- **Authentication Secrets**: Detected private keys, API credentials, passwords, JWT tokens.
+The policy form exposes the entity types supported by the configured Presidio
+service. Detection varies with the analyzer configuration, recognizers, and
+language; validate the exact entities your policy depends on before using it
+with customer data.
 
 ---
 
@@ -88,10 +86,3 @@ retention and provider logging settings before using real customer data.
 
 This guide does not claim general prompt-injection or jailbreak protection.
 Only configured guardrails and their documented provider behavior are applied.
-
----
-
-## Next Steps
-
-- Explore usage metrics and token trends in [USAGE_ANALYTICS_AND_COST_OBSERVABILITY.md](USAGE_ANALYTICS_AND_COST_OBSERVABILITY.md).
-- Connect external tool servers in [MCP_TOOLS_AND_EXTERNAL_AGENTS.md](MCP_TOOLS_AND_EXTERNAL_AGENTS.md).

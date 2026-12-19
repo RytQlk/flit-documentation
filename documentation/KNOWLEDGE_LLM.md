@@ -170,7 +170,7 @@ missing, corrupt, or cannot be compiled. Queue overflow or persistence failure
 can lose an unpersisted learning event but never changes the originating
 classification result.
 
-## Operations and limitations
+## Operational constraints
 
 - The active snapshot is bounded to 50,000 entries and 128 MiB of vector data
   per Gateway worker.

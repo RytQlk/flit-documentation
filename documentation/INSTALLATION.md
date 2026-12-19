@@ -34,8 +34,8 @@ during setup or enabled through the documented configuration workflows.
 
 ## 1. Download and extract the release
 
-Download [`flit-0.1.0-beta.6.zip`](https://github.com/RytQlk/flit-documentation/releases/download/0.1.0-beta.6/flit-0.1.0-beta.6.zip)
-from the [`0.1.0-beta.6` GitHub prerelease](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
+Download [`flit-0.1.0-beta.6.zip`](https://github.com/RytQlk/flit/releases/download/0.1.0-beta.6/flit-0.1.0-beta.6.zip)
+from the [`0.1.0-beta.6` GitHub prerelease](https://github.com/RytQlk/flit/releases/tag/0.1.0-beta.6).
 Do not use GitHub's automatically generated source archive as the application
 release.
 
