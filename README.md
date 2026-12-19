@@ -1,7 +1,8 @@
 # Flit documentation
 
-> **Beta:** Flit is available to invited testers for evaluation. Product
-> behavior and documentation may change as testing progresses.
+> **Beta:** Flit is available as a prerelease for customer-managed deployment,
+> including production use. Product interfaces, configuration, and
+> documentation may still change as the beta evolves.
 
 Flit is an enterprise AI gateway and administration experience built around
 LiteLLM. It gives teams a stable way to configure model deployments, issue
@@ -24,7 +25,7 @@ every application and user.
 - Virtual keys, teams, access controls, and usage analytics.
 - LiteLLM-backed retry, failover, accounting, caching, and supported
   guardrails.
-- Docker-based installation with bundled PostgreSQL and Redis for evaluation.
+- Docker-based installation with bundled or externally managed infrastructure.
 
 The beta does not arrive with model-provider credentials or preconfigured
 deployments. An administrator must add at least one supported provider/model
@@ -32,7 +33,7 @@ deployment before inference requests can succeed.
 
 ## Current release
 
-The current tester release is [`0.1.0-beta.6`](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
+The current beta release is [`0.1.0-beta.6`](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
 Its application images are published in the public Flit Azure Container
 Registry:
 
@@ -44,7 +45,7 @@ acrflitpublic.azurecr.io/flit/flit-web:0.1.0-beta.6
 Installations use readable version-tagged, immutable digest references from the
 release manifest rather than relying directly on mutable tags. Gateway and Web
 support both `linux/amd64` and `linux/arm64`. The images can be pulled
-anonymously; testers do not need an Azure account or registry credentials.
+anonymously; customers do not need an Azure account or registry credentials.
 
 Download the installation ZIP from the
 [`0.1.0-beta.6` GitHub prerelease](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
@@ -62,21 +63,27 @@ Start with the [installation guide](documentation/INSTALLATION.md). It covers:
 - applying migrations in the required order;
 - starting and verifying Flit;
 - first login and smoke testing; and
-- stopping, restarting, troubleshooting, and removing a test installation.
+- stopping, restarting, troubleshooting, and removing an installation.
 
 The installation does not require the private Flit source repository, Git,
 Node.js, or a local compiler.
 
-## Beta expectations
+## Beta deployment guidance
 
-This release is intended for evaluation and structured testing, not an
-unreviewed internet-facing production deployment.
+Beta status describes release maturity; it does not restrict Flit to test
+environments. Organizations can deploy beta.6 for production workloads after
+validating it against their security, availability, data-governance, provider,
+capacity, backup, and rollback requirements.
 
-- Use synthetic or approved test data.
-- Do not expose the default HTTP endpoint directly to the internet.
+- Validate changes with synthetic or approved test data before applying them to
+  production workloads.
+- Configure TLS and the appropriate network controls before exposing Flit
+  outside a trusted network. Do not expose the default HTTP endpoint directly
+  to the internet.
 - Keep generated secrets, virtual keys, provider credentials, and `.env` files
   out of issues and chat messages.
-- Back up PostgreSQL and secrets before testing upgrades.
+- Back up PostgreSQL and secrets before upgrades and test the rollback plan for
+  the installed version.
 - Expect configuration and operational guidance to evolve during the beta.
 
 ## Documentation
@@ -106,7 +113,7 @@ unreviewed internet-facing production deployment.
 
 ## Feedback
 
-Invited testers should use the support channel supplied by the Flit team. When
+Customers should use the support channel supplied by the Flit team. When
 reporting a problem, include the Flit version, operating system, Docker version,
 the failing step, and sanitized logs. Never include passwords, tokens, provider
 keys, session cookies, `.env` contents, or files from the `secrets/` directory.

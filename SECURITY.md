@@ -5,4 +5,4 @@
 
 Do not disclose suspected vulnerabilities, credentials, tokens, session
 cookies, `.env` files, secret files, or sensitive logs in a public issue. Beta
-testers should use the private contact channel supplied by the Flit team.
+customers should use the private contact channel supplied by the Flit team.

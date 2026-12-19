@@ -77,7 +77,7 @@ Open **Overview** for the recent operational summary, then **Analytics** for a
 chosen UTC date range. Confirm that the request, tokens, selected tier, model,
 and recorded spend appear as expected.
 
-Create Teams and additional users only when needed for the evaluation. Grant
+Create Teams and additional users when required by your deployment. Grant
 models, MCP servers, agents, and vector stores deliberately; a user or key does
 not gain access merely because a resource exists.
 

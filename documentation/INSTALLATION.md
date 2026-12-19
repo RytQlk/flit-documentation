@@ -1,7 +1,9 @@
 # Install Flit `0.1.0-beta.6`
 
-> **Beta:** This release is intended for evaluation and structured customer
-> testing. Do not expose the default HTTP installation directly to the internet.
+> **Beta:** This release can be used for customer-managed production workloads
+> after environment-specific validation. Configure TLS and appropriate network
+> controls before exposing Flit outside a trusted network; do not expose the
+> default HTTP installation directly to the internet.
 
 This guide installs Flit with Docker on macOS, Linux, or Windows. You do not
 need the private source repository, Git, a compiler, Azure CLI, or registry
@@ -9,7 +11,7 @@ credentials.
 
 ## Before you begin
 
-For a comfortable evaluation environment, provide:
+For a comfortable initial deployment, provide:
 
 - 4 CPU cores;
 - 8 GB RAM;
@@ -76,7 +78,7 @@ Setup asks you to choose:
 - optional Microsoft Entra sign-in; and
 - optional Flit-managed Presidio.
 
-For a first local evaluation, accept bundled PostgreSQL and the default volume
+For a first local deployment, accept bundled PostgreSQL and the default volume
 names. Generated secrets are stored as owner-readable files under
 `src/deployment/docker/secrets/`. Back up this directory securely and never
 paste its contents into tickets or logs.
