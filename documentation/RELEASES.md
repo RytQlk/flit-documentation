@@ -17,7 +17,7 @@ distribution and compliance workflows.
 ## 0.1.0-beta.6
 
 [Download Flit 0.1.0-beta.6 and its verification
-artifacts](https://github.com/RytQlk/flit/releases/tag/0.1.0-beta.6).
+artifacts](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
 
 - Documents and validates the complete Knowledge + LLM adoption path from
   Classifier LLM teacher setup through curated snapshots, shadow evaluation,

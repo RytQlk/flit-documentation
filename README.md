@@ -32,7 +32,7 @@ deployment before inference requests can succeed.
 
 ## Current release
 
-The current tester release is [`0.1.0-beta.6`](https://github.com/RytQlk/flit/releases/tag/0.1.0-beta.6).
+The current tester release is [`0.1.0-beta.6`](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
 Its application images are published in the public Flit Azure Container
 Registry:
 
@@ -47,7 +47,7 @@ support both `linux/amd64` and `linux/arm64`. The images can be pulled
 anonymously; testers do not need an Azure account or registry credentials.
 
 Download the installation ZIP from the
-[`0.1.0-beta.6` GitHub prerelease](https://github.com/RytQlk/flit/releases/tag/0.1.0-beta.6).
+[`0.1.0-beta.6` GitHub prerelease](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
 Optional manifest and checksum files are provided for operators who need
 artifact verification.
 
