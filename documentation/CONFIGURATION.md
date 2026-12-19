@@ -233,9 +233,13 @@ schema is initialized.
 | --- | --- | --- |
 | `NGINX_TLS_DIR` | `./tls` | Directory containing `tls.crt` and `tls.key` for the packaged TLS overlay. |
 
-The TLS overlay publishes ports 80 and 443, redirects HTTP to HTTPS, and mounts
-the certificate directory read-only. Flit does not request, renew, or rotate
-certificates.
+The packaged TLS overlay terminates TLS at Nginx, publishes ports 80 and 443,
+redirects HTTP to HTTPS with status 308, enables TLS 1.3, sends HSTS and other
+security headers, and mounts the certificate directory read-only.
+
+Provide a certificate and private key for the deployment hostname as
+`tls.crt` and `tls.key`. Flit does not request, renew, or rotate certificates;
+use your normal certificate-management process to maintain those files.
 
 To activate it, preserve the setup-generated files in `COMPOSE_FILE`, append
 `docker-compose.tls.yml`, and enable secure cookies. macOS or Linux example:
@@ -247,6 +251,25 @@ SSO_COOKIE_SECURE=true
 ```
 
 Windows uses a semicolon instead of a colon between Compose files.
+
+After placing the certificate files in `NGINX_TLS_DIR`, validate and apply the
+configuration:
+
+```bash
+docker compose config --quiet
+docker compose up -d --force-recreate --wait web nginx
+```
+
+Confirm that HTTP redirects and HTTPS responds for the deployment hostname:
+
+```bash
+curl -I http://flit.example.com/
+curl -I https://flit.example.com/
+```
+
+The HTTP response should be `308 Permanent Redirect`. The HTTPS response should
+use the supplied certificate. Complete certificate-chain and hostname
+validation with a client that does not disable TLS verification.
 
 ## Secret directory
 

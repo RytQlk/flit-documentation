@@ -1,8 +1,7 @@
 # Flit documentation
 
-> **Beta:** Flit is available as a prerelease for customer-managed deployment,
-> including production use. Product interfaces, configuration, and
-> documentation may still change as the beta evolves.
+> **Beta:** Product interfaces, configuration, and documentation may change as
+> the release evolves.
 
 Flit is an enterprise AI gateway and administration experience built around
 LiteLLM. It gives teams a stable way to configure model deployments, issue
@@ -68,18 +67,15 @@ Start with the [installation guide](documentation/INSTALLATION.md). It covers:
 The installation does not require the private Flit source repository, Git,
 Node.js, or a local compiler.
 
-## Beta deployment guidance
+## Deployment guidance
 
-Beta status describes release maturity; it does not restrict Flit to test
-environments. Organizations can deploy beta.6 for production workloads after
-validating it against their security, availability, data-governance, provider,
-capacity, backup, and rollback requirements.
+Validate Flit against your organization's security, availability,
+data-governance, provider, capacity, backup, and rollback requirements.
 
 - Validate changes with synthetic or approved test data before applying them to
   production workloads.
-- Configure TLS and the appropriate network controls before exposing Flit
-  outside a trusted network. Do not expose the default HTTP endpoint directly
-  to the internet.
+- For internet-facing deployments, enable the packaged TLS overlay or place
+  Flit behind a trusted TLS ingress, and apply the appropriate network controls.
 - Keep generated secrets, virtual keys, provider credentials, and `.env` files
   out of issues and chat messages.
 - Back up PostgreSQL and secrets before upgrades and test the rollback plan for
