@@ -113,6 +113,8 @@ keys, session cookies, `.env` contents, or files from the `secrets/` directory.
 
 ## License
 
-Licensing information will be added before the repository and release are
-opened for general public use. No license is granted merely by the presence of
-source or documentation in this repository.
+Use of any file in this repository requires prior, explicit written permission
+from RytQlk Technologies Private Limited, subject to the [license terms](LICENSE).
+
+See [Third-party licenses](THIRD_PARTY_LICENSES.md) for the components used
+to build and run Flit and the scope of the inventory.
