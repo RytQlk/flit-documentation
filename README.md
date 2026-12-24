@@ -3,8 +3,7 @@
 > **Beta:** Flit is available to invited testers for evaluation. Product
 > behavior and documentation may change as testing progresses.
 
-Flit is an enterprise AI gateway and administration experience built around
-LiteLLM. It gives teams a stable way to configure model deployments, issue
+Flit is an enterprise AI gateway. It gives teams a stable way to configure model deployments, issue
 access-controlled virtual keys, understand usage, and route requests through
 cost- and capability-oriented model tiers.
 
@@ -22,7 +21,7 @@ every application and user.
   evaluation, safe LLM fallback, and background learning.
 - Exact model deployment access when deliberate pinning is required.
 - Virtual keys, teams, access controls, and usage analytics.
-- LiteLLM-backed retry, failover, accounting, caching, and supported
+- Retry, failover, usage accounting, caching, and supported
   guardrails.
 - Docker-based installation with bundled PostgreSQL and Redis for evaluation.
 

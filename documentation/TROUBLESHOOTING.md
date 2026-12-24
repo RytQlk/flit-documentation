@@ -37,10 +37,9 @@ tags.
 
 ## A migration fails
 
-Activation runs the LiteLLM migration before the Flit migration. Preserve
-the database and capture sanitized diagnostics before retrying the same
-activation. Contact the Flit team if a migration modified the database
-before activation failed.
+Activation prepares the database automatically. Preserve the database and
+capture a redacted diagnostics report. If database changes began before
+activation failed, contact the Flit team before starting services manually.
 
 ## Sign-in fails
 

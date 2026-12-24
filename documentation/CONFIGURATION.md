@@ -36,7 +36,7 @@ These values identify the release and should not be edited.
 | Setting | Purpose |
 | --- | --- |
 | `WEB_IMAGE` | Exact version-tagged, digest-qualified Web image used by the runtime and Flit migration job. |
-| `GATEWAY_IMAGE` | Exact version-tagged, digest-qualified Gateway image used by the runtime and LiteLLM migration job. |
+| `GATEWAY_IMAGE` | Exact version-tagged, digest-qualified Gateway image. |
 | `PRESIDIO_IMAGE_TAG` | Readable version of the optional managed Presidio images. |
 | `PRESIDIO_ANALYZER_IMAGE_DIGEST` | Immutable Presidio Analyzer image digest. |
 | `PRESIDIO_ANONYMIZER_IMAGE_DIGEST` | Immutable Presidio Anonymizer image digest. |
@@ -196,7 +196,7 @@ troubleshooting but is not a tamper-proof security audit.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| `CUSTOM_MODEL_COST_MAP_URL` | empty | Optional URL containing a LiteLLM-compatible JSON model-cost map loaded when Gateway workers start. |
+| `CUSTOM_MODEL_COST_MAP_URL` | empty | Optional URL for a JSON model-cost map loaded when Gateway workers start. Use the example in the release bundle for the expected format. |
 
 Use a custom map only when a model is not represented correctly by the catalog
 shipped in the release. The URL must be reachable by every Gateway worker

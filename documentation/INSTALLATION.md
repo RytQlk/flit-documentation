@@ -176,8 +176,8 @@ Activate the release after setup:
 python3 releases/flit-0.1.0-beta.7/scripts/manage_release.py activate
 ```
 
-Activation validates the bundle and installation, pulls images, runs LiteLLM
-then Flit migrations, starts the selected topology, waits for readiness, and
+Activation validates the bundle and installation, pulls images, prepares the
+database, starts the selected topology, waits for readiness, and
 creates `flit/current` only after success. Linux and macOS use a relative
 symbolic link; Windows uses a directory junction. The complete `flit/` tree
 must remain on one local filesystem. Remote administration is supported, but a
@@ -244,26 +244,11 @@ docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
 An authentication failure for a Flit image means anonymous pull is disabled
 or a registry/network policy blocks this machine.
 
-## Manual migration recovery
+## Database setup fails
 
-Run LiteLLM migration first and wait for successful completion:
-
-```bash
-docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
-  --env-file "$FLIT_RELEASE_ENV" \
-  --profile migration run --rm litellm-migrate
-```
-
-Then run the Flit migration:
-
-```bash
-docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
-  --env-file "$FLIT_RELEASE_ENV" \
-  --profile migration run --rm flit-migrate
-```
-
-Do not start or upgrade runtime services after a failed migration. Capture
-non-secret logs and follow the database rollback plan before retrying.
+Use the candidate release's `diagnostics` command and share the redacted
+report with the Flit team. If database changes have already begun, keep the
+installation state intact and contact the team before starting services manually.
 
 ## Manual startup recovery
 
