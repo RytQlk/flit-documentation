@@ -57,7 +57,14 @@ readiness; it is not a per-provider health-probe configuration interface.
 
 ---
 
+## Provider model lifecycle
+
+The provider-model picker omits models marked retired in Flit's catalog.
+Existing deployments remain visible. Deprecation badges show the announced
+month and year, and reroute notices identify the provider's replacement model
+while preserving the configured model ID.
+
 ## Next Steps
 
-- Proceed to [AUTOMATIC_REQUEST_CLASSIFICATION.md](AUTOMATIC_REQUEST_CLASSIFICATION.md) to configure how incoming prompts are categorized into these tiers.
-- Review [VIRTUAL_KEYS_USERS_AND_TEAMS.md](VIRTUAL_KEYS_USERS_AND_TEAMS.md) to manage virtual keys that grant access to these models.
+- Proceed to [automatic request classification](AUTOMATIC_REQUEST_CLASSIFICATION.md) to configure how incoming prompts are categorized into tiers.
+- Review [virtual keys, users, and teams](VIRTUAL_KEYS_USERS_AND_TEAMS.md) to manage access to these models.

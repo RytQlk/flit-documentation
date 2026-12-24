@@ -4,7 +4,8 @@ Start with the smallest safe diagnostic. Never share `.env`, files under
 `secrets/`, provider credentials, virtual-key secrets, cookies, raw prompts, or
 unsanitized database output.
 
-Run Docker commands from `src/deployment/docker`.
+Run release manager commands from the top-level `flit/` directory. For
+advanced Compose commands, use the [active release environment](INSTALLATION.md#routine-operations).
 
 ## Containers do not become healthy
 
@@ -21,35 +22,25 @@ be normal.
 Validate configuration without changing it:
 
 ```bash
-cd ../../..
-python3 scripts/setup_runtime_secrets.py --validate-only
+python3 current/scripts/manage_release.py validate
+python3 current/scripts/manage_release.py diagnostics
 ```
 
 ## An image cannot be pulled
 
 The release uses public digest-pinned application images. Confirm outbound
 HTTPS access to Azure Container Registry, Docker Hub, and GitHub Container
-Registry, then retry:
-
-```bash
-docker compose pull
-```
+Registry, then rerun the same release's `manage_release.py activate` command.
 
 Do not replace the packaged image references with `latest` or local development
 tags.
 
 ## A migration fails
 
-Run migrations in order:
-
-```bash
-docker compose --profile migration run --rm litellm-migrate
-docker compose --profile migration run --rm flit-migrate
-```
-
-Do not start the new application version after a failed migration. Preserve the
-database, capture sanitized migration logs, and resolve the underlying database
-or compatibility problem before retrying.
+Activation runs the LiteLLM migration before the Flit migration. Preserve
+the database and capture sanitized diagnostics before retrying the same
+activation. Contact the Flit team if a migration modified the database
+before activation failed.
 
 ## Sign-in fails
 
@@ -90,7 +81,7 @@ problems.
 
 ## Knowledge administration is missing
 
-Confirm `KNOWLEDGE_LLM_ENABLED=true` in `src/deployment/docker/.env`, then
+Confirm `KNOWLEDGE_LLM_ENABLED=true` in `installation/.env`, then
 recreate both services:
 
 ```bash

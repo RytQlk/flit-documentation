@@ -22,7 +22,7 @@ Enabling the feature, activating a Knowledge snapshot, and activating Knowledge
 
 ## 1. Enable the feature
 
-In `src/deployment/docker/.env`, set:
+In `installation/.env`, set:
 
 ```env
 KNOWLEDGE_LLM_ENABLED=true

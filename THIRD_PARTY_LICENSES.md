@@ -1,6 +1,6 @@
 # Third-party licenses for Flit
 
-This source inventory covers Flit **0.1.0-beta.6**, main revision
+The **0.1.0-beta.7** release uses the dependency declarations audited at Flit revision
 `42732d27a390c340dfb4674701c5533f7a8d64d1`, and its LiteLLM submodule
 `0d4647caf1301c19e107386c013a534fa86cb352`.
 
