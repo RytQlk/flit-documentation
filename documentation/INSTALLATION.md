@@ -1,5 +1,9 @@
 # Installing a Flit Docker Release
 
+**[Download Flit 0.1.0-beta.7](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.7#assets).**
+The release assets include the installation ZIP, image manifest, and
+`SHA256SUMS` for verifying your download.
+
 ## Audience and installation model
 
 This guide is for an operator installing a published Flit release on macOS,
@@ -193,10 +197,18 @@ python3 releases/flit-0.1.0-beta.7/scripts/manage_release.py status
 python3 releases/flit-0.1.0-beta.7/scripts/manage_release.py diagnostics
 ```
 
-Press Enter to accept `flit_pgdata` and `flit_redisdata`. Custom Docker
-volume names must contain at least two valid characters; do not enter `y` or
-`n` at a volume-name prompt. Secret input is hidden. Initial setup refuses to
-modify an existing `.env`; use the reconfiguration workflow below instead.
+For a fresh installation, accept `flit_pgdata` and `flit_redisdata` only if
+those volumes are unused. If this machine has run Flit before, check existing
+names with `docker volume ls` and choose unused names at the setup prompts,
+such as `flit_beta7_pgdata` and `flit_beta7_redisdata`. PostgreSQL retains the
+password it was initialized with in an existing volume, so a newly generated
+password can cause startup to fail if you reuse that volume. Keep old volumes
+intact. If you want to retain an earlier installation's data, see
+[Existing beta installations](#existing-beta-installations).
+
+Custom Docker volume names must contain at least two valid characters.
+Secret input is hidden. Use the reconfiguration workflow below to update an
+existing installation.
 
 Generated secrets are individual owner-readable files under:
 
