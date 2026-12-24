@@ -3,8 +3,7 @@
 > **Beta:** Flit is available to invited testers for evaluation. Product
 > behavior and documentation may change as testing progresses.
 
-Flit is an enterprise AI gateway and administration experience built around
-LiteLLM. It gives teams a stable way to configure model deployments, issue
+Flit is an enterprise AI gateway. It gives teams a stable way to configure model deployments, issue
 access-controlled virtual keys, understand usage, and route requests through
 cost- and capability-oriented model tiers.
 
@@ -22,7 +21,7 @@ every application and user.
   evaluation, safe LLM fallback, and background learning.
 - Exact model deployment access when deliberate pinning is required.
 - Virtual keys, teams, access controls, and usage analytics.
-- LiteLLM-backed retry, failover, accounting, caching, and supported
+- Retry, failover, usage accounting, caching, and supported
   guardrails.
 - Docker-based installation with bundled PostgreSQL and Redis for evaluation.
 
@@ -32,13 +31,13 @@ deployment before inference requests can succeed.
 
 ## Current release
 
-The current tester release is [`0.1.0-beta.6`](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
+The current tester release is [`0.1.0-beta.7`](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.7).
 Its application images are published in the public Flit Azure Container
 Registry:
 
 ```text
-acrflitpublic.azurecr.io/flit/flit-gateway:0.1.0-beta.6
-acrflitpublic.azurecr.io/flit/flit-web:0.1.0-beta.6
+acrflitpublic.azurecr.io/flit/flit-gateway:0.1.0-beta.7
+acrflitpublic.azurecr.io/flit/flit-web:0.1.0-beta.7
 ```
 
 Installations use readable version-tagged, immutable digest references from the
@@ -47,7 +46,7 @@ support both `linux/amd64` and `linux/arm64`. The images can be pulled
 anonymously; testers do not need an Azure account or registry credentials.
 
 Download the installation ZIP from the
-[`0.1.0-beta.6` GitHub prerelease](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
+[`0.1.0-beta.7` GitHub prerelease](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.7).
 Optional manifest and checksum files are provided for operators who need
 artifact verification.
 
@@ -58,9 +57,8 @@ Start with the [installation guide](documentation/INSTALLATION.md). It covers:
 - macOS, Linux, and Windows prerequisites;
 - downloading and extracting a release;
 - generating local secrets;
-- pulling the public images;
-- applying migrations in the required order;
-- starting and verifying Flit;
+- activating Flit, which pulls the images and applies migrations in order;
+- verifying that Flit is ready;
 - first login and smoke testing; and
 - stopping, restarting, troubleshooting, and removing a test installation.
 
@@ -112,6 +110,9 @@ the failing step, and sanitized logs. Never include passwords, tokens, provider
 keys, session cookies, `.env` contents, or files from the `secrets/` directory.
 
 ## License
+
+In an installed Flit instance, open **Docs → About → Licenses** to read the
+software terms and bundled notices.
 
 Use of any file in this repository requires prior, explicit written permission
 from RytQlk Technologies Private Limited, subject to the [license terms](LICENSE).

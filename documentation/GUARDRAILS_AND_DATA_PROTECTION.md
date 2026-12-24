@@ -42,6 +42,11 @@ Flit integrates Data Loss Prevention (DLP), Personally Identifiable Information 
 
 ## Microsoft Presidio Integration
 
+Managed Presidio is optional. Choose a Presidio topology during
+[installation](INSTALLATION.md) or enable it through
+[reconfiguration](CONFIGURATION.md#safe-reconfiguration). Presidio policies
+inspect incoming requests. The policy direction is fixed to **Input**.
+
 Flit can deploy managed Microsoft Presidio analyzers to detect and handle
 sensitive entities. Presidio is optional; enable it through the supported setup
 or reconfiguration workflow before creating a managed policy.

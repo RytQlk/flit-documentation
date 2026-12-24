@@ -1,12 +1,10 @@
 # Configure a Flit Docker release
 
 This guide describes the supported, non-secret settings in
-`src/deployment/docker/.env` in a standard Flit release. From the extracted
-release root, let the setup script create it from the packaged template:
-
-```bash
-python3 scripts/setup_runtime_secrets.py
-```
+`installation/.env`. Follow the [installation guide](INSTALLATION.md) to
+create the configuration and activate beta.7. The installation directory
+also holds `secrets/` and activation history. Each versioned bundle provides
+its own `release.env` with the pinned Web and Gateway images.
 
 Do not copy an `.env` from an older Flit or Aquila release. Configuration may
 change between beta versions. Keep passwords, keys, and client secrets out of
@@ -14,8 +12,8 @@ change between beta versions. Keep passwords, keys, and client secrets out of
 
 ## How Docker Compose reads the configuration
 
-Run Docker Compose commands from `src/deployment/docker`. Docker Compose reads
-the `.env` in that directory automatically.
+Use the Compose command printed by setup for advanced operations. It applies
+the installation environment first and the active release environment last.
 
 The setup script also writes `COMPOSE_FILE` to `.env`. This records installation
 choices that require additional Compose files, such as external PostgreSQL and
@@ -28,9 +26,7 @@ for supported post-installation changes. Inspect the effective configuration
 with:
 
 ```bash
-cd src/deployment/docker
-docker compose config --quiet
-docker compose config --images
+python3 current/scripts/manage_release.py validate
 ```
 
 ## Release-owned settings
@@ -40,7 +36,7 @@ These values identify the release and should not be edited.
 | Setting | Purpose |
 | --- | --- |
 | `WEB_IMAGE` | Exact version-tagged, digest-qualified Web image used by the runtime and Flit migration job. |
-| `GATEWAY_IMAGE` | Exact version-tagged, digest-qualified Gateway image used by the runtime and LiteLLM migration job. |
+| `GATEWAY_IMAGE` | Exact version-tagged, digest-qualified Gateway image. |
 | `PRESIDIO_IMAGE_TAG` | Readable version of the optional managed Presidio images. |
 | `PRESIDIO_ANALYZER_IMAGE_DIGEST` | Immutable Presidio Analyzer image digest. |
 | `PRESIDIO_ANONYMIZER_IMAGE_DIGEST` | Immutable Presidio Anonymizer image digest. |
@@ -168,10 +164,10 @@ the prompt default rather than silently resizing the installation.
 ## Safe reconfiguration
 
 Do not rerun initial setup or directly replace `.env` for routine supported
-changes. From the extracted release root, run:
+changes. From the top-level `flit/` directory, run:
 
 ```bash
-python3 scripts/setup_runtime_secrets.py --reconfigure
+python3 current/scripts/setup_runtime_secrets.py --installation-dir installation --reconfigure
 ```
 
 The reconfiguration workflow can change Gateway workers, enable managed
@@ -200,7 +196,7 @@ troubleshooting but is not a tamper-proof security audit.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| `CUSTOM_MODEL_COST_MAP_URL` | empty | Optional URL containing a LiteLLM-compatible JSON model-cost map loaded when Gateway workers start. |
+| `CUSTOM_MODEL_COST_MAP_URL` | empty | Optional URL for a JSON model-cost map loaded when Gateway workers start. Use the example in the release bundle for the expected format. |
 
 Use a custom map only when a model is not represented correctly by the catalog
 shipped in the release. The URL must be reachable by every Gateway worker
@@ -227,26 +223,12 @@ The bootstrap password is stored in
 `SECRETS_DIR/flit_bootstrap_admin_password` and is consumed only when an empty
 schema is initialized.
 
-## Nginx TLS
+## HTTPS ingress
 
-| Setting | Default | Purpose |
-| --- | --- | --- |
-| `NGINX_TLS_DIR` | `./tls` | Directory containing `tls.crt` and `tls.key` for the packaged TLS overlay. |
-
-The TLS overlay publishes ports 80 and 443, redirects HTTP to HTTPS, and mounts
-the certificate directory read-only. Flit does not request, renew, or rotate
-certificates.
-
-To activate it, preserve the setup-generated files in `COMPOSE_FILE`, append
-`docker-compose.tls.yml`, and enable secure cookies. macOS or Linux example:
-
-```dotenv
-COMPOSE_FILE=docker-compose.yml:docker-compose.tls.yml
-NGINX_TLS_DIR=./tls
-SSO_COOKIE_SECURE=true
-```
-
-Windows uses a semicolon instead of a colon between Compose files.
+Use `http://localhost:4000` for local testing. For a shared deployment,
+terminate TLS at customer-managed ingress and forward traffic privately to
+Flit's HTTP origin. See the [ingress setup](INSTALLATION.md#customer-managed-https-ingress)
+for binding, forwarded headers, and Entra callback settings.
 
 ## Secret directory
 
@@ -276,10 +258,7 @@ existing secret files and does not silently rotate credentials.
 After editing non-secret configuration, validate before restarting services:
 
 ```bash
-python3 scripts/setup_runtime_secrets.py --validate-only
-cd src/deployment/docker
-docker compose config --quiet
-docker compose config --images
+python3 current/scripts/manage_release.py validate
 ```
 
 Review the rendered image references and selected services. Apply runtime-only

@@ -1,22 +1,40 @@
-# Install Flit `0.1.0-beta.6`
+# Installing a Flit Docker Release
 
-> **Beta:** This release is intended for evaluation and structured customer
-> testing. Do not expose the default HTTP installation directly to the internet.
+## Audience and installation model
 
-This guide installs Flit with Docker on macOS, Linux, or Windows. You do not
-need the private source repository, Git, a compiler, Azure CLI, or registry
-credentials.
+This guide is for an operator installing a published Flit release on macOS,
+Linux, a Linux VM, or Windows through Git Bash or PowerShell. It does not
+require the Flit source repository, Git, Node.js, a compiler, or registry
+credentials when images are hosted in the public Flit registry.
 
-## Before you begin
+The release ZIP contains digest-pinned Web and Gateway references. Docker also
+downloads PostgreSQL, Redis, Nginx, and optional Presidio images from their
+public registries. The machine needs outbound HTTPS access to those registries.
 
-For a comfortable evaluation environment, provide:
+## Plan the installation
 
-- 4 CPU cores;
-- 8 GB RAM;
-- 20 GB of Docker disk space; and
-- host port `4000`.
+Choose the database mode before setup:
 
-Install Python 3, Docker, and Docker Compose v2. Confirm that Docker is running:
+- **Bundled PostgreSQL** is convenient for evaluation and a single-machine beta
+  installation. Its data lives in a Docker-managed named volume.
+- **External PostgreSQL** is appropriate when an existing durable database,
+  backup policy, and operational owner are available.
+
+Redis is bundled in the current beta. Decide whether Microsoft Entra SSO and
+Flit-managed Presidio are required. Obtain the Microsoft tenant ID, client
+ID, and client secret before setup when SSO is enabled.
+
+Flit does not manage TLS certificates. Local testing, including Microsoft
+Entra SSO, uses `http://localhost:4000`; Entra permits HTTP only for localhost
+development callbacks. VM, shared test, staging, and production deployments
+must use customer-managed HTTPS ingress that reverse-proxies privately to
+Flit's HTTP origin. Do not expose port `4000` directly to untrusted networks.
+
+## macOS prerequisites
+
+Install Python 3 and Docker Desktop with Compose v2. Allocate sufficient Docker
+Desktop disk and memory for PostgreSQL, Redis, optional Presidio, and both
+Flit images. Confirm Docker Desktop is running:
 
 ```bash
 python3 --version
@@ -24,217 +42,380 @@ docker version
 docker compose version
 ```
 
-On Windows, run Docker Desktop with Linux containers and use `python` or
-`py -3` if `python3` is unavailable.
+## Linux or Linux VM prerequisites
 
-The default topology includes PostgreSQL, Redis, Nginx, Flit Web, and the Flit
-Gateway. PostgreSQL and Redis use named Docker volumes. Optional Microsoft
-Entra sign-in, external PostgreSQL, TLS, and managed Presidio can be selected
-during setup or enabled through the documented configuration workflows.
-
-## 1. Download and extract the release
-
-Download [`flit-0.1.0-beta.6.zip`](https://github.com/RytQlk/flit-documentation/releases/download/0.1.0-beta.6/flit-0.1.0-beta.6.zip)
-from the [`0.1.0-beta.6` GitHub prerelease](https://github.com/RytQlk/flit-documentation/releases/tag/0.1.0-beta.6).
-Do not use GitHub's automatically generated source archive as the application
-release.
-
-On macOS or Linux:
+Install Python 3, Docker Engine, and the Docker Compose v2 plugin through the
+Linux distribution's supported mechanism. Confirm the daemon and plugin:
 
 ```bash
-mkdir -p flit-releases
-unzip flit-0.1.0-beta.6.zip -d flit-releases
-cd flit-releases/flit-0.1.0-beta.6
+python3 --version
+docker version
+docker compose version
 ```
 
-On PowerShell:
+Run Docker consistently either as root or as a user authorized for the Docker
+socket. Membership in the `docker` group grants root-level host control. On a
+VM, allow inbound traffic only to the intended ingress. The supplied Compose
+file binds only Nginx to `127.0.0.1:4000` by default; PostgreSQL, Redis, Web,
+and Gateway remain private.
+
+## Customer-managed HTTPS ingress
+
+For a non-localhost deployment, assign the customer hostname to an HTTPS
+reverse proxy or managed load balancer. Register the exact public callback,
+for example `https://internal.flit.example/auth/sso/callback`, as a Web redirect
+URI in Microsoft Entra. Configure Flit with that callback, an HTTPS post-login
+URL, and `SSO_COOKIE_SECURE=true`.
+
+When ingress runs on the same VM, proxy to `http://127.0.0.1:4000` and keep the
+default loopback binding. The ingress must preserve `Host` and set
+`X-Forwarded-Proto: https` and `X-Forwarded-For`. Port 80 should redirect to the
+public HTTPS origin; it must not proxy an enterprise login session over HTTP.
+
+When managed ingress must reach Flit over a separate trusted private network,
+set `FLIT_HTTP_BIND_ADDRESS` to the VM's private interface address and restrict
+port `4000` to the ingress source with a firewall or security group. Never set
+an unrestricted public bind without an equivalent network control. Flit's
+internal Web and Gateway services must remain unpublished.
+
+For local SSO only, register
+`http://localhost:4000/auth/sso/callback`, use an HTTP localhost post-login URL,
+and set `SSO_COOKIE_SECURE=false`. A localhost callback is not valid for users
+who browse to a VM hostname because `localhost` identifies each user's own
+computer.
+
+## Windows prerequisites
+
+Install Python 3 and Docker Desktop using Linux containers. Docker Desktop may
+use its WSL2 backend; both Git Bash and PowerShell are supported. Confirm the
+tools from the shell that will be used for installation:
+
+```text
+python --version
+docker version
+docker compose version
+```
+
+If `python` is not registered, use `py -3` wherever this guide shows
+`python3`. Git Bash can use the POSIX commands in the following sections.
+PowerShell uses the same Docker Compose commands, with these file-operation
+equivalents:
 
 ```powershell
-New-Item -ItemType Directory -Force flit-releases | Out-Null
-Expand-Archive .\flit-0.1.0-beta.6.zip -DestinationPath .\flit-releases
-Set-Location .\flit-releases\flit-0.1.0-beta.6
+New-Item -ItemType Directory -Force flit\releases | Out-Null
+Expand-Archive .\flit-0.1.0-beta.7.zip -DestinationPath .\flit\releases
+Set-Location .\flit
+python releases\flit-0.1.0-beta.7\scripts\setup_runtime_secrets.py `
+  --installation-dir installation
+python releases\flit-0.1.0-beta.7\scripts\manage_release.py activate
 ```
 
-The release already pins application images by immutable digest. If your
-security process requires download verification, use the optional
-[artifact verification](#optional-verify-the-downloaded-artifact) section.
+The setup script writes Windows' semicolon-separated Compose file list when it
+selects overlays. Docker-managed named volumes have the same persistence
+contract as on macOS and Linux.
 
-## 2. Run setup
+## Extract the release
 
-From the extracted release root:
+Copy the ZIP to the machine through the approved distribution channel, then
+extract it into a version-specific directory:
 
 ```bash
-python3 scripts/setup_runtime_secrets.py
+mkdir -p flit/releases
+unzip flit-0.1.0-beta.7.zip -d flit/releases
+cd flit
 ```
 
-Setup asks you to choose:
+The ZIP is self-contained and already pins the Web and Gateway images by
+immutable digest. Continue directly to setup when the ZIP came from the
+official GitHub release. Operators who need to validate a downloaded artifact
+can compare its checksum with the release's `SHA256SUMS` and inspect
+`release-manifest.json` before continuing.
 
-- bundled or external PostgreSQL;
-- database and Docker-volume names;
-- the Gateway worker count;
-- generated or supplied secrets;
-- optional Microsoft Entra sign-in; and
-- optional Flit-managed Presidio.
+## Run interactive setup
 
-For a first local evaluation, accept bundled PostgreSQL and the default volume
-names. Generated secrets are stored as owner-readable files under
-`src/deployment/docker/secrets/`. Back up this directory securely and never
-paste its contents into tickets or logs.
-
-Validate the generated configuration:
+From the `flit/` root:
 
 ```bash
-python3 scripts/setup_runtime_secrets.py --validate-only
+python3 releases/flit-0.1.0-beta.7/scripts/setup_runtime_secrets.py \
+  --installation-dir installation
 ```
 
-Initial setup refuses to overwrite an existing `.env`. Use `--reconfigure` for
-a configured installation.
+Setup asks for these choices in order:
 
-## 3. Pull images and apply migrations
+1. create a new installation or use an existing installation;
+2. the durable installation-state directory;
+3. one application topology: Base, Base + SSO, Base + Flit-managed Presidio
+   guardrails, or Base + SSO + Flit-managed Presidio guardrails;
+4. bundled or external PostgreSQL;
+5. PostgreSQL database, user, and—when bundled—the volume name;
+6. a recommended Gateway worker count based on CPUs available to Docker;
+7. generated or custom PostgreSQL and application secrets;
+8. the Redis volume name; and
+9. Microsoft Entra settings and client secret when an SSO topology is selected.
+
+The topology choice is the source of `COMPOSE_FILE`: Base uses only
+`docker-compose.yml`; SSO adds `overlays/docker-compose.sso.yml`; guardrails
+add `overlays/docker-compose.presidio.yml`; and the combined option adds both.
+Setup prints the selected topology and exact Compose configuration. Interactive
+questions are bold green on color-capable terminals and remain plain when
+output is redirected, `TERM=dumb`, or `NO_COLOR` is set.
+
+The `flit/installation` directory owns `.env`, `secrets/`, protected setup
+history, and restartable release-activation state. Versioned directories under
+`flit/releases/` are replaceable and contain no installation credentials.
+
+Do not create `.env`, `secrets/`, or `.flit/` manually. The operator only
+chooses the parent extraction location and confirms the installation-state
+directory; setup creates the durable directory structure and applies the
+required private permissions. The extraction command creates the versioned
+release directory from the ZIP.
+
+Activate the release after setup:
 
 ```bash
-cd src/deployment/docker
-docker compose pull
-docker compose --profile migration run --rm litellm-migrate
-docker compose --profile migration run --rm flit-migrate
+python3 releases/flit-0.1.0-beta.7/scripts/manage_release.py activate
 ```
 
-Do not start Flit after a failed migration. Capture sanitized logs and resolve
-the database problem before retrying.
+Activation validates the bundle and installation, pulls images, prepares the
+database, starts the selected topology, waits for readiness, and
+creates `flit/current` only after success. Linux and macOS use a relative
+symbolic link; Windows uses a directory junction. The complete `flit/` tree
+must remain on one local filesystem. Remote administration is supported, but a
+network share must not host the active deployment.
 
-## 4. Start Flit
+If activation fails, correct the reported cause and rerun the same command.
+Progress is stored without secrets under `installation/.flit/`. A failure after
+migrations does not automatically restart the previous application against a
+potentially changed schema. Inspect status or create a redacted report with:
 
 ```bash
-docker compose up -d --wait --wait-timeout 300
-docker compose ps
+python3 releases/flit-0.1.0-beta.7/scripts/manage_release.py status
+python3 releases/flit-0.1.0-beta.7/scripts/manage_release.py diagnostics
 ```
 
-Open [http://localhost:4000](http://localhost:4000). Use the bootstrap
-administrator identity and temporary password printed by setup, then change the
-temporary password when prompted.
+Press Enter to accept `flit_pgdata` and `flit_redisdata`. Custom Docker
+volume names must contain at least two valid characters; do not enter `y` or
+`n` at a volume-name prompt. Secret input is hidden. Initial setup refuses to
+modify an existing `.env`; use the reconfiguration workflow below instead.
 
-For a remote machine, replace `localhost` with its approved hostname and put a
-trusted TLS ingress in front of Flit. Do not publish the default HTTP endpoint
-directly to the internet.
+Generated secrets are individual owner-readable files under:
 
-## 5. Complete the first working setup
-
-After signing in as an administrator:
-
-1. Open **Models & providers → Models**.
-2. Add at least one text deployment and assign it to Low, Medium, or High.
-3. For Automatic routing, provide at least one active model in all three tiers.
-4. Open **Routing → Classifiers** and configure an active method.
-5. Create a user, Team, or virtual key as required for the test.
-6. Send a request through Chat or the OpenAI-compatible API.
-7. Confirm the request appears under **Overview** or **Analytics**.
-
-Continue with [Getting started](GETTING_STARTED.md) for a guided first request.
-
-## Optional: enable Knowledge + LLM
-
-Knowledge + LLM is disabled by default. Complete ordinary Classifier LLM setup
-first. Then edit `src/deployment/docker/.env` and set:
-
-```env
-KNOWLEDGE_LLM_ENABLED=true
+```text
+<installation-directory>/secrets/
 ```
 
-Recreate Web and Gateway so both processes receive the setting:
+Back them up through an approved secret-management process. Do not put their
+values in tickets, logs, shell arguments, or the non-secret `.env` file.
+
+Validate setup and the release without mutation:
 
 ```bash
-docker compose up -d --force-recreate --wait web gateway
+python3 releases/flit-0.1.0-beta.7/scripts/manage_release.py validate
 ```
 
-Enabling the feature exposes Knowledge administration and starts its background
-workers; it does not change the active classifier. Follow
-[Knowledge + LLM](KNOWLEDGE_LLM.md) to build and evaluate Knowledge while
-Classifier LLM remains active.
+## Manual Compose diagnostics
+
+The release manager owns normal pull, migration, stop, start, and pointer
+ordering. Use the exact Compose prefix printed by setup only for advanced
+diagnosis. Never use `down --volumes` during activation or upgrade.
+
+From `flit/current/src/deployment/docker`, define the durable inputs and inspect
+the effective deployment:
+
+```bash
+cd current/src/deployment/docker
+export FLIT_INSTALLATION_DIR="$(cd ../../../installation && pwd)"
+export FLIT_RELEASE_ENV="$(cd ../../.. && pwd)/release.env"
+docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
+  --env-file "$FLIT_RELEASE_ENV" config --quiet
+docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
+  --env-file "$FLIT_RELEASE_ENV" config --images
+```
+
+The application entries must match the digest-qualified references in
+`release-manifest.json`. If Presidio was enabled, its two digest-pinned images
+also appear. Pull all selected images without logging into the public registry:
+
+```bash
+docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
+  --env-file "$FLIT_RELEASE_ENV" pull
+```
+
+An authentication failure for a Flit image means anonymous pull is disabled
+or a registry/network policy blocks this machine.
+
+## Database setup fails
+
+Use the candidate release's `diagnostics` command and share the redacted
+report with the Flit team. If database changes have already begun, keep the
+installation state intact and contact the team before starting services manually.
+
+## Manual startup recovery
+
+```bash
+docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
+  --env-file "$FLIT_RELEASE_ENV" \
+  up -d --wait --wait-timeout 300
+docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
+  --env-file "$FLIT_RELEASE_ENV" ps
+```
+
+All selected runtime services should be running and healthy. Diagnose failures
+with:
+
+```bash
+docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
+  --env-file "$FLIT_RELEASE_ENV" logs --tail=100 \
+  db redis gateway web nginx presidio-analyzer presidio-anonymizer
+```
+
+Web starts after Gateway reports healthy. During a cold Gateway start, Compose
+may show Web as pending while it waits; this is expected and avoids a transient
+Web readiness failure.
+
+The private Presidio analyzer and anonymizer services are present only when
+Presidio was selected during setup or enabled later through reconfiguration.
+
+## Reconfigure an existing installation
+
+Use the bounded reconfiguration workflow instead of rerunning initial setup:
+
+```bash
+python3 scripts/setup_runtime_secrets.py \
+  --installation-dir "$FLIT_INSTALLATION_DIR" --reconfigure
+```
+
+It can change Gateway workers, enable Presidio, enable or update Microsoft
+Entra SSO. Register Azure AI Search indexes in **Admin → Vector Stores**.
+The setup script cannot change database mode,
+database identity, volumes, release images, or runtime secrets. Presidio cannot
+be disabled by this tool; remove its active guardrails through the Admin UI.
+
+The script writes and validates a complete candidate under `.flit/reconfigure/`
+without changing the active `.env`. If approved, it stops the current topology,
+backs up `.env`, activates the candidate atomically, and restarts Flit. A failed
+startup automatically restores and restarts the previous configuration. If
+application is deferred, use the printed `--apply-reconfigure` command later;
+stale or modified candidates are rejected.
+
+Configuration events are appended to the owner-readable
+`.flit/configuration-history.jsonl`. Secret values and Microsoft tenant/client
+identifiers are never recorded. This local history supports troubleshooting
+but is not a tamper-proof security audit.
+
+Open `http://localhost:4000` locally. For a remote VM, use its approved DNS
+name or IP and ingress. The bootstrap username defaults to `admin`. Obtain the
+generated password privately:
+
+macOS:
+
+```bash
+pbcopy < secrets/flit_bootstrap_admin_password
+```
+
+Linux:
+
+```bash
+less secrets/flit_bootstrap_admin_password
+```
+
+Windows PowerShell:
+
+```powershell
+Get-Content secrets/flit_bootstrap_admin_password -Raw | Set-Clipboard
+```
+
+The first login requires a password change. Repeated failures lock the account
+temporarily. Changing the bootstrap file after migration does not reset an
+existing administrator.
+
+## Functional smoke test
+
+After login, add a model deployment, create a virtual key authorized for it,
+and send a request through Nginx:
+
+```bash
+curl http://localhost:4000/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer <virtual-key>' \
+  -d '{
+    "model": "<configured-model-or-group>",
+    "messages": [{"role": "user", "content": "Hello"}]
+  }'
+```
+
+For a remote VM, replace `localhost:4000` with its approved HTTPS origin.
+
+## Restart and persistence test
+
+```bash
+docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
+  --env-file "$FLIT_RELEASE_ENV" down
+docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
+  --env-file "$FLIT_RELEASE_ENV" \
+  up -d --wait --wait-timeout 300
+docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
+  --env-file "$FLIT_RELEASE_ENV" ps
+```
+
+Confirm login, configured models, keys, and completion requests still work.
+`docker compose down` preserves named volumes. Never add `--volumes` unless
+database and cache deletion is intentional.
 
 ## Routine operations
 
-Run these commands from `src/deployment/docker`:
+```bash
+cd /path/to/flit
+python3 current/scripts/manage_release.py status
+python3 current/scripts/manage_release.py diagnostics
+```
+
+Advanced Compose access remains available from `current/src/deployment/docker`:
 
 ```bash
-# Status
-docker compose ps
-
-# Recent sanitized service logs
-docker compose logs --tail=100 gateway web nginx db redis
-
-# Stop containers but preserve data
-docker compose down
-
-# Start again
-docker compose up -d --wait --wait-timeout 300
+docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
+  --env-file "$FLIT_RELEASE_ENV" ps
+docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
+  --env-file "$FLIT_RELEASE_ENV" \
+  logs --tail=100 gateway web nginx
 ```
 
-Do not use `docker compose down -v` unless you intend to delete the bundled
-PostgreSQL and Redis volumes.
-
-## Reconfigure an installation
-
-From the extracted release root:
+Validate the active release and installation:
 
 ```bash
-python3 scripts/setup_runtime_secrets.py --reconfigure
+python3 current/scripts/manage_release.py validate
 ```
 
-The reconfiguration workflow can update supported runtime settings while
-validating a complete candidate and preserving a backup of the previous
-configuration. See [Configuration](CONFIGURATION.md) for supported settings and
-limitations.
+## Existing beta installations
 
-## Upgrade and rollback
+This guide covers fresh installations. If you are running beta.6 and want
+to retain your data, settings, or credentials, contact the Flit team before
+starting setup or activation for beta.7.
 
-Install a new release beside the old release directory; never extract it over
-an existing installation. Before upgrading:
+## Stop, uninstall, or reset
 
-1. Back up PostgreSQL and the secret directory.
-2. Review the new release notes and configuration changes.
-3. Stop the old runtime.
-4. Run the new release's migrations in order.
-5. Start and verify the new release.
-
-Application images can be rolled back with the previous release package, but a
-database migration may not be backward-compatible. Review the release-specific
-migration notes before rollback.
-
-## Optional: verify the downloaded artifact
-
-The GitHub release also provides `SHA256SUMS` and an external release manifest.
-Use them when required by your download or compliance process.
-
-On macOS or Linux, place `SHA256SUMS` beside the ZIP and run:
+Stop while preserving data:
 
 ```bash
-shasum -a 256 -c SHA256SUMS
+docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
+  --env-file "$FLIT_RELEASE_ENV" down
 ```
 
-On PowerShell:
-
-```powershell
-Get-FileHash .\flit-0.1.0-beta.6.zip -Algorithm SHA256
-Get-Content .\SHA256SUMS
-```
-
-The ZIP also contains `release-manifest.json`, which records the Flit source
-revision, LiteLLM revision, supported platforms, and exact image digests:
+This command permanently destroys bundled PostgreSQL and Redis data unless a
+backup exists:
 
 ```bash
-python3 -m json.tool release-manifest.json
+docker compose --env-file "$FLIT_INSTALLATION_DIR/.env" \
+  --env-file "$FLIT_RELEASE_ENV" \
+  down --volumes --remove-orphans
 ```
 
-## Troubleshooting
+Delete the extracted release and secrets only after retention and backup
+requirements are satisfied.
 
-If startup fails:
+## Nested Docker test environments
 
-```bash
-cd src/deployment/docker
-docker compose ps
-docker compose logs --tail=150 gateway web nginx db redis
-```
-
-Do not share `.env`, secret files, provider credentials, virtual keys, session
-cookies, raw prompts, or unsanitized database output. See
-[Troubleshooting](TROUBLESHOOTING.md) for symptom-based recovery steps.
+Docker-in-Docker is not a production topology. On Docker Desktop, nested
+`overlayfs` may fail while extracting image whiteout files. A disposable nested
+test may require the slower `vfs` storage driver. Prefer a normal macOS,
+Linux, Windows Docker Desktop host, or Linux VM for installation qualification.

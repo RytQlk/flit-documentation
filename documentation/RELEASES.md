@@ -18,6 +18,16 @@ The embedded manifest is sufficient for ordinary installation. The external
 manifest and `SHA256SUMS` are optional verification aids for controlled
 distribution and compliance workflows.
 
+## 0.1.0-beta.7
+
+Start with the [fresh installation guide](INSTALLATION.md). Setup stores
+configuration and secrets in a durable installation directory. Activation
+pulls the pinned images, runs migrations, and waits for readiness.
+
+For shared deployments, configure customer-managed HTTPS ingress. If you
+already run beta.6 and want to retain installation state, contact the Flit
+team for assisted migration.
+
 ## 0.1.0-beta.6
 
 - Documents and validates the complete Knowledge + LLM adoption path from

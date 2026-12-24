@@ -99,11 +99,12 @@ Microsoft reference: [Application access](https://learn.microsoft.com/en-us/entr
 
 ## 4. Configure Flit
 
-Open a terminal in the **extracted release root**, the folder containing
-`scripts` and `src`. Run:
+For a fresh installation, select an SSO topology during [setup](INSTALLATION.md).
+For an active installation, open a terminal in the top-level `flit/` directory
+and run:
 
 ```powershell
-python scripts/setup_runtime_secrets.py --reconfigure
+python current/scripts/setup_runtime_secrets.py --installation-dir installation --reconfigure
 ```
 
 On macOS or Linux, use `python3` if needed. Answer **Yes** to **Enable Microsoft
@@ -118,8 +119,8 @@ enabled), then enter:
 | Post-login URI | `https://<your-flit-hostname>/chat` |
 | Microsoft client secret | The secret **Value** from step 2 |
 
-Setup writes the IDs and URLs to `src/deployment/docker/.env` and stores the
-secret in `src/deployment/docker/secrets/microsoft_client_secret` by default.
+Setup writes the IDs and URLs to `installation/.env` and stores the
+secret in `installation/secrets/microsoft_client_secret` by default.
 It enables `overlays/docker-compose.sso.yml` to mount that secret into Flit.
 Existing secret files are preserved; reconfiguration does not rotate an old
 client secret. Coordinate an unsupported manual secret rotation with the Flit
@@ -128,7 +129,7 @@ team when the existing secret must be replaced.
 **Do not put the client secret or employee passwords in `.env`.** You do not need
 to obtain or save ID tokens, access tokens, or refresh tokens yourself.
 
-Open `src/deployment/docker/.env` and check these settings:
+Open `installation/.env` and check these settings:
 
 ```dotenv
 MICROSOFT_TENANT_ID=<your-tenant-id>
@@ -148,8 +149,7 @@ SSO_COOKIE_SECURE=false
 
 Keep each setting on its own line. The callback must exactly match Microsoft's
 registered URL. `/chat` is the destination after sign-in, not a second callback.
-For HTTPS deployments, keep your existing TLS configuration and required Compose
-overlays; the setup tool does not configure certificates.
+For shared deployments, configure [customer-managed HTTPS ingress](INSTALLATION.md#customer-managed-https-ingress).
 
 ## 5. Apply the settings and sign in
 
@@ -158,18 +158,12 @@ may stop and restart Flit. Approve that prompt to apply the settings now. If you
 decline, the running installation stays unchanged and the script prints the
 exact `--apply-reconfigure` command to run later.
 
-After the restart, verify the deployment from the Compose directory:
+After the restart, verify the deployment from the top-level `flit/` directory:
 
 ```powershell
-cd src/deployment/docker
-docker compose config --quiet
-docker compose ps
+python current/scripts/manage_release.py validate
+python current/scripts/manage_release.py status
 ```
-
-If the installation uses a custom Compose project name, use the same
-`-p <project-name>` on each Compose command above. For example, use
-`docker compose -p flit-customer-test config --quiet` for that test installation.
-Use the same secret directory as your installation if it differs from the default.
 
 Open Flit in a private browser window and select **Continue with Microsoft**.
 Sign in with an assigned work account and complete any Microsoft verification
